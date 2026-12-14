@@ -652,6 +652,7 @@
               ${excerpt ? `<details class="phone-excerpt"><summary>Klappentext</summary><p>${esc(excerpt)}</p></details>` : ""}
               <div class="folio-section-title">Sammlung &amp; Welt</div>
               <div class="folio-actions folio-links">
+                ${String(b.series||"").trim() ? '<button type="button" data-folio-action="world">Welt öffnen</button>' : ""}
                 <button type="button" data-folio-action="collection">Zu Sammlung</button>
                 ${b.series ? `<button type="button" data-folio-action="series">Reihe öffnen</button>` : ""}
                 <button type="button" data-folio-action="worldbuilding">Reihen-Chronik</button>
@@ -1741,6 +1742,8 @@
         </div>
 
         <div class="modal-actions" style="justify-content:flex-start">
+          <button class="btn primary" type="button" data-world="${esc(seriesName)}"
+                  onclick="window.Worlds.open(this.dataset.world)">Welt öffnen</button>
           <button class="btn secondary" type="button"
                   onclick="setSeriesTotal(decodeURIComponent('${encoded}'),$('seriesTotalOverride').value)">
             Gesamtzahl speichern
@@ -2850,6 +2853,10 @@
       const b=books.find(x=>x.id===currentDetailBookId);
       if(!b) return;
       switch(button.dataset.folioAction){
+        case "world":
+          folioCloseNow(false);
+          window.Worlds.open(b.series);
+          break;
         case "collection": openAddToCollection(b.id); break;
         case "journal": openJournalEntry(b.id); break;
         case "worldbuilding": window.Worldbuilding.open(b.id); break;

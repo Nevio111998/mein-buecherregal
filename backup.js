@@ -1,4 +1,4 @@
-const APP_VERSION = "17.0.1";
+const APP_VERSION = "17.1";
 document.getElementById("appVersion").textContent = APP_VERSION;
     /* =====================================================
        VERSION 10.3 - DATA SAFETY

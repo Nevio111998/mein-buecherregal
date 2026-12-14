@@ -82,3 +82,31 @@ body:not(.immersive) .app{padding-top:calc(24px + var(--safe-top))}
  #readingCover{width:38px;height:56px}
  .app .ledger button:not(.btn){font-size:11px;padding:8px 3px;min-height:42px}
 }
+
+/* Keep the first shelf within reach on phones. */
+#filterToggle{display:none}
+#dock svg,#filterToggle svg{
+ width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;
+ stroke-linecap:round;stroke-linejoin:round;flex:none
+}
+@media(max-width:940px){
+ #dock button{display:grid;place-content:center;justify-items:center;gap:3px;font-size:11px;min-height:56px}
+ #dock svg{color:var(--gold)}
+}
+@media(max-width:700px){
+ .app #shelves{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0;background:none;box-shadow:none;border:none}
+ #shelves #search{grid-column:1;min-width:0;font-size:16px;padding:10px 12px}
+ #filterToggle{display:flex;gap:6px;align-items:center;color:var(--text);background:var(--panel2);font-size:13px;padding:0 12px;border:1px solid #ffffff25;border-radius:12px}
+ #filterToggle:is(.filtered,[aria-expanded="true"]){color:var(--gold);border-color:var(--gold)}
+ #filterToggle[aria-expanded="false"] ~ *{display:none}
+ #shelves:has([aria-expanded="true"]){grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ .app #shelves:has([aria-expanded="true"]) #search{grid-column:1/3}
+ #shelves #groupBy{grid-column:2/4}
+ #shelves :is(input,select,button){min-height:44px}
+ #shelves select{padding:8px;font-size:16px}
+ #shelves #viewToggle button{flex:1}
+ #readingNow{margin-bottom:10px}
+ .app .overview-shell{margin:0 0 4px}
+ .app .ledger button:not(.btn){min-height:44px;font-size:12px}
+ .mast #addBtn:active,#dock button:active,#filterToggle:active{transform:scale(.96)}
+}

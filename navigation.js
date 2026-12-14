@@ -9,6 +9,10 @@
     document.body.classList.toggle("folded", !show);
     toggle.setAttribute("aria-expanded", String(show));
   }
+  $("filterToggle").onclick = e => {
+    const button = e.currentTarget;
+    button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+  };
   layout();
   narrow.addEventListener("change", layout);
   showRail(localStorage.getItem("shelf_nav") !== "closed");

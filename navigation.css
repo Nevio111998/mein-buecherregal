@@ -1,0 +1,67 @@
+/* Keep the shelf visible, even with the navigation expanded. */
+body:not(.immersive,.folded){padding-left:224px}
+#railSlot,#drawer,#dock{background:linear-gradient(150deg,var(--panel2),var(--bg) 70%);border-right:1px solid #d6b07242}
+#railSlot{position:fixed;inset:0 auto 0 0;width:224px;z-index:4;overflow:auto}
+#rail{padding:20px 16px 28px}
+.seal{text-align:center;color:var(--gold)}
+#rail h2,#readingNow small{font:600 11px system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+#rail h2{margin:18px 10px 6px;display:flex;align-items:center;gap:14px}
+#rail h2::after{content:"";flex:1;height:1px;background:#cda66a40}
+:is(#rail,#dock,.mast,.ledger,#readingNow) button:not(.btn){background:transparent;color:var(--text);border:0;padding:10px 12px;font-size:14px;border-radius:8px}
+#rail>button{width:100%;text-align:left;min-height:40px}
+:is(#rail,#dock,.mast,.ledger,#readingNow) button:not(.btn):hover{background:#dfba7d17;color:var(--gold)}
+#drawer{margin:0;width:min(310px,90vw);max-height:100dvh;height:100dvh;padding:0;border-radius:0;overflow:auto}
+#closeRail,#dock,.folded #railSlot,body.immersive :is(#railSlot,#dock,.mast,#readingNow){display:none}
+#appearance{width:min(880px,94vw);padding:18px}
+#appearance .scene-bar{grid-template-columns:1fr;margin:16px 0 0}
+.mast,.ledger,#readingNow:not([hidden]){display:flex;align-items:center;gap:14px}
+.mast{margin-bottom:18px}
+.mast h1{font:normal clamp(26px,3.3vw,42px) Georgia,serif;letter-spacing:-.025em;margin:0 auto 0 0}
+.mast #toggleRail{font-size:21px;color:var(--gold)}
+.mast #addBtn{background:linear-gradient(110deg,#e4c68f,#c59b59);color:#24170e;font-weight:600}
+#readingNow{position:relative;overflow:hidden;border:1px solid #ddbc8240;background:radial-gradient(ellipse at 85% 110%,#ad82403b,transparent 60%),linear-gradient(105deg,var(--panel2),var(--bg));border-radius:14px;padding:18px 24px;margin-bottom:16px;justify-content:space-between}
+#readingNow::after{content:"";position:absolute;left:0;bottom:0;width:var(--progress);height:3px;background:var(--gold)}
+#readingNow h2{font:normal 26px Georgia,serif;margin:5px 0;overflow-wrap:anywhere}
+#readingNow span,.ledger{color:var(--muted);font-size:13px}
+#readingNow #continueBook{border:1px solid #d7b56c75;color:var(--gold);padding:12px 20px}
+.app .toolbar{margin:0;grid-template-columns:minmax(140px,1fr) auto auto auto}
+.app .overview-shell{padding:0;margin:4px 0 12px;background:none;border:none;box-shadow:none}
+.ledger{flex-wrap:wrap;gap:4px;padding-left:8px}
+#totals{margin-right:auto}
+.ledger #backupDue{color:var(--gold);font-size:12px}
+.overview-shell:not(.collapsed) #overviewContent{max-height:none;overflow:visible;padding:12px 0}
+#overviewContent .featured-strip{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+@media(max-width:1160px){
+ .app .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .app .toolbar :is(.search,.wide){grid-column:1/-1}
+ .app .toolbar select{min-width:0;width:100%}
+}
+@media(max-width:940px){
+ body:not(.immersive,.folded){padding-left:0}
+ #toggleRail,#railSlot{display:none}
+ #closeRail{display:block;position:absolute;right:10px;top:12px}
+ #dock{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:12;border-top:1px solid #d6b07242;padding-bottom:env(safe-area-inset-bottom)}
+ #dock button{flex:1;min-height:54px;padding:8px 3px}
+ #rail>button{min-height:45px}
+ body:not(.immersive) .app{padding:16px 12px calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:620px){
+ .mast{gap:5px;flex-wrap:wrap;margin-bottom:10px}
+ .mast #addBtn span{display:none}
+ .mast #addBtn{padding:9px;font-size:18px}
+ .mast #libraryModeBtn{font-size:12px;padding:9px 3px}
+ .mast h1{font-size:clamp(18px,5.5vw,26px)}
+ #readingNow{padding:12px}
+ #readingNow h2{font-size:20px}
+ #readingNow #continueBook{padding:10px}
+ .ledger{padding:0;justify-content:space-between}
+ .ledger #backupDue,.ledger #overviewToggleBtn{font-size:11px;padding:8px 3px;min-height:42px}
+ #totals{font-size:11px}
+ #appearance .toggle-group{flex-wrap:wrap}
+}
+#readingCover{width:50px;height:74px;object-fit:cover;border-radius:3px 6px 6px 3px;box-shadow:0 5px 12px #0006}
+#readingNow>div{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:620px){
+ #readingCover{width:38px;height:56px}
+ .app .ledger button:not(.btn){font-size:11px;padding:8px 3px;min-height:42px}
+}

@@ -1,4 +1,4 @@
-const APP_VERSION = "16.1";
+const APP_VERSION = "17.0";
 document.getElementById("appVersion").textContent = APP_VERSION;
     /* =====================================================
        VERSION 10.3 - DATA SAFETY
@@ -56,7 +56,8 @@ document.getElementById("appVersion").textContent = APP_VERSION;
       const age=backupAgeDays();
       const changes=readIntStorage(CHANGES_SINCE_BACKUP_KEY,0);
 
-      if(!backupNeeded()){
+      $("backupDue").hidden = !books.length || !backupNeeded();
+      if(!backupNeeded() || !books.length){
         box.innerHTML="";
         return;
       }

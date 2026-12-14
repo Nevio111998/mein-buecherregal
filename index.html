@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="world-timeline.css?v=16.0" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Mein Bücherregal</title>
-  <link rel="stylesheet" href="library.css?v=16.1" />
+  <link rel="stylesheet" href="library.css?v=17.0" />
+  <link rel="stylesheet" href="navigation.css?v=17.0" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -58,54 +59,33 @@
     <span class="sr-only" id="libraryModeStatus" role="status" aria-live="polite"></span>
   </div>
 
-  <div class="app">
-    <div class="hero">
-      <div class="brand">
-        <h1>Mein Bücherregal</h1>
-        <p>Deine private Bibliothek – jetzt atmosphärischer, komfortabler und deutlich epischer.</p>
-      </div>
-      <div class="actions">
-        <button class="btn secondary" id="libraryModeBtn" type="button">✦ Bibliotheksmodus</button>
-        <button class="btn secondary" id="quickScanBtn">📚 Schnellscan</button>
-        <button class="btn secondary" id="randomBtn">🎲 Nächstes Buch</button>
-        <button class="btn secondary" id="collectionsBtn" type="button">✦ Sammlungen</button>
-        <button class="btn secondary" id="journalBtn" type="button">📖 Lesejournal</button>
-        <button class="btn secondary" id="worldbuildingBtn" type="button">🜁 Reihen-Chronik</button>
-        <button class="btn secondary" id="characterNetworkBtn" type="button">♞ Charakter-Netz</button>
-        <button class="btn secondary" id="worldTimelineBtn" type="button">⌛ Ereignis-Chronik</button>
-        <button class="btn secondary" id="readingSessionsBtn" type="button">⏱ Lese-Session</button>
-        <button class="btn secondary" id="decorBtn" type="button">✦ Regal-Deko</button>
-        <button class="btn secondary" id="wishlistBtn">🛒 Wunschliste</button>
-        <button class="btn secondary" id="moreExportBtn">🔒 Sicherheit & Export</button>
-        <button class="btn secondary" id="sourceBtn">⚙ Datenquelle</button>
-        <button class="btn primary" id="addBtn">＋ Buch hinzufügen</button>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <input class="search" id="search" placeholder="Titel, Autor oder Reihe suchen …" />
-      <select id="filter">
-        <option value="all">Alle Status</option>
-        <option value="unread">Ungelesen</option>
-        <option value="reading">Lese ich</option>
-        <option value="read">Gelesen</option>
-        <option value="wishlist">Wunschliste</option>
-        <option value="favorites">Favoriten</option>
-      </select>
-      <select id="groupBy">
-        <option value="none">Ein Regal</option>
-        <option value="series">Nach Reihe</option>
-        <option value="collections">Eigene Sammlungen</option>
-        <option value="genre">Nach Genre</option>
-        <option value="author">Nach Autor</option>
-        <option value="status">Nach Status</option>
-      </select>
-      <div class="toggle-group wide" id="viewToggle">
-        <button class="seg active" type="button" data-view="covers">Cover</button>
-        <button class="seg" type="button" data-view="spines">Buchrücken-Regal</button>
-      </div>
-    </div>
-
+  <div id="railSlot">
+    <nav id="rail" aria-label="Bibliotheksmenü">
+      <div class="seal"><svg viewBox="0 0 64 52" width="56" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M32 44Q21 36 5 39V10Q21 8 32 17Q43 8 59 10V39Q43 36 32 44V17M1 15V44Q18 41 32 48Q46 41 63 44V15M32 1V11M23 3L26 9M41 3L38 9M12 18Q19 18 26 22M12 24Q19 24 26 28M52 18Q45 18 38 22M52 24Q45 24 38 28"/>
+      </svg><button id="closeRail" aria-label="Menü schliessen">×</button></div>
+      <h2>Lesen</h2>
+      <button id="readingSessionsBtn">Lese-Session</button>
+      <button id="journalBtn">Lesejournal</button>
+      <button id="randomBtn">Nächstes Buch</button>
+      <h2>Welten</h2>
+      <button id="worldbuildingBtn">Reihen-Chronik</button>
+      <button id="characterNetworkBtn">Charakter-Netz</button>
+      <button id="worldTimelineBtn">Ereignis-Chronik</button>
+      <h2>Bibliothek</h2>
+      <button id="collectionsBtn">Sammlungen</button>
+      <button id="wishlistBtn">Wunschliste</button>
+      <button id="quickScanBtn">Schnellscan</button>
+      <h2>Verwalten</h2>
+      <button id="appearanceBtn">Darstellung</button>
+      <button id="decorBtn">Regal-Deko</button>
+      <button id="moreExportBtn">Sicherheit &amp; Export</button>
+      <button id="sourceBtn">Datenquelle</button>
+    </nav>
+  </div>
+  <dialog id="drawer" aria-label="Menü"></dialog>
+  <dialog id="appearance" aria-labelledby="appearanceTitle">
+    <div class="modal-head"><h2 id="appearanceTitle">Darstellung</h2><form method="dialog"><button class="icon-btn" aria-label="Schliessen">×</button></form></div>
     <div class="scene-bar">
       <div class="scene-card">
         <div class="scene-label">Thema</div>
@@ -138,16 +118,55 @@
     </div>
 
 
-    <div class="overview-shell">
-      <div class="overview-head">
-        <div>
-          <div class="overview-kicker">ÜBERBLICK</div>
-          <h2 id="overviewTitle">Bibliotheks-Dashboard</h2>
-          <div class="overview-sub">Spotlight, Statistik und Reihen-Übersicht kannst du jetzt ein- und ausklappen.</div>
-        </div>
-        <button class="btn secondary collapse-btn" id="overviewToggleBtn" type="button" aria-controls="overviewContent" aria-expanded="true">▾ Überblick einklappen</button>
+  </dialog>
+  <nav id="dock" aria-label="Schnellzugriff">
+    <button data-go="shelves">Regal</button>
+    <button data-go="readingSessionsBtn">Lesen</button>
+    <button data-go="quickScanBtn">Scannen</button>
+    <button data-go="menu" aria-haspopup="dialog">Menü</button>
+  </nav>
+  <div class="app">
+    <header class="mast">
+      <button id="toggleRail" aria-controls="rail" aria-expanded="true" aria-label="Seitenleiste umschalten">☰</button>
+      <h1>Mein Bücherregal</h1>
+      <button id="libraryModeBtn">Bibliotheksmodus</button>
+      <button class="btn primary" id="addBtn" aria-label="Buch hinzufügen">＋ <span>Buch hinzufügen</span></button>
+    </header>
+    <section id="readingNow" hidden aria-label="Aktuelles Buch">
+      <img id="readingCover" alt="" hidden>
+      <div><small>WEITERLESEN</small><h2></h2><span></span></div>
+      <button id="continueBook">Lesen</button>
+    </section>
+    <div class="toolbar" id="shelves" tabindex="-1">
+      <input class="search" id="search" aria-label="Bibliothek durchsuchen" placeholder="Titel, Autor oder Reihe suchen …" />
+      <select id="filter" aria-label="Status">
+        <option value="all">Alle Status</option>
+        <option value="unread">Ungelesen</option>
+        <option value="reading">Lese ich</option>
+        <option value="read">Gelesen</option>
+        <option value="wishlist">Wunschliste</option>
+        <option value="favorites">Favoriten</option>
+      </select>
+      <select id="groupBy" aria-label="Gruppierung">
+        <option value="none">Ein Regal</option>
+        <option value="series">Nach Reihe</option>
+        <option value="collections">Eigene Sammlungen</option>
+        <option value="genre">Nach Genre</option>
+        <option value="author">Nach Autor</option>
+        <option value="status">Nach Status</option>
+      </select>
+      <div class="toggle-group wide" id="viewToggle">
+        <button class="seg active" type="button" data-view="covers">Cover</button>
+        <button class="seg" type="button" data-view="spines">Buchrücken-Regal</button>
       </div>
+    </div>
 
+    <div class="overview-shell">
+      <div class="ledger">
+        <span id="totals"></span>
+        <button id="backupDue" hidden>Backup empfohlen</button>
+        <button id="overviewToggleBtn" aria-controls="overviewContent" aria-expanded="false">Überblick</button>
+      </div>
       <div id="overviewContent">
         <div id="featuredStrip" class="featured-strip"></div>
         <div id="dashboard" class="dashboard"></div>
@@ -740,13 +759,14 @@
   <input type="file" id="importFile" accept="application/json" hidden />
 
   <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="backup.js?v=16.1"></script>
-  <script src="library.js?v=16.1"></script>
+  <script src="backup.js?v=17.0"></script>
+  <script src="library.js?v=17.0"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
   <script src="reading-sessions.js?v=15.8"></script>
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
+  <script src="navigation.js?v=17.0"></script>
 </body>
 </html>

@@ -117,7 +117,7 @@
       }
     }
 
-    function render(){
+    function renderShelves(){
       const q = $("search").value.trim().toLowerCase();
       const f = $("filter").value;
       const groupBy = $("groupBy").value;
@@ -2127,7 +2127,7 @@
     }
 
     function overviewCollapsed(){
-      return localStorage.getItem(OVERVIEW_COLLAPSED_KEY) === "1";
+      return localStorage.getItem(OVERVIEW_COLLAPSED_KEY) !== "0";
     }
 
     function applyOverviewUi(){
@@ -2140,7 +2140,7 @@
       btn.setAttribute("aria-expanded", String(!collapsed));
       const content=$("overviewContent");
       if(content) content.inert=collapsed;
-      btn.textContent = collapsed ? "▸ Überblick ausklappen" : "▾ Überblick einklappen";
+      btn.textContent = collapsed ? "Überblick ▾" : "Schliessen ▴";
     }
 
     function toggleOverview(){
@@ -2180,6 +2180,22 @@
       if(!container) return;
 
       const reading = books.find(b=>b.status==="reading") || null;
+      $("totals").textContent = books.filter(b=>b.status!=="wishlist").length + " im Regal · " + books.filter(b=>b.status==="read").length + " gelesen";
+      const now = $("readingNow");
+      now.hidden = !reading;
+      const jacket = $("readingCover");
+      jacket.hidden = true;
+      if(reading?.cover){
+        jacket.onerror = () => { jacket.hidden = true; };
+        jacket.src = reading.cover;
+        jacket.hidden = false;
+      }else jacket.removeAttribute("src");
+      if(reading){
+        now.querySelector("h2").textContent = reading.title;
+        now.querySelector("span").textContent = [reading.author, reading.pages ? "Seite " + (reading.currentPage||0) + " von " + reading.pages : ""].filter(Boolean).join(" · ");
+        now.style.setProperty("--progress", readingPercent(reading)+"%");
+        $("continueBook").onclick = ()=>window.ReadingSessions.open(reading.id);
+      }
       const unread = sortBooksSmart(books.filter(b=>b.status==="unread"))[0] || null;
       const favorite = books.find(b=>b.favorite) || sortBooksSmart(books.filter(b=>b.status==="read" && Number(b.rating||0)>=4))[0] || null;
 
@@ -2288,17 +2304,7 @@
       onScroll();
     }
 
-    const __renderV10Base = render;
-    render = function(){
-      __renderV10Base();
-      renderFeaturedStrip();
-      requestAnimationFrame(()=>{
-        applyThemeUi();
-        applyOverviewUi();
-        applyRevealAnimations();
-        updateCinematicParallax();
-      });
-    };
+
 
 
 
@@ -2518,14 +2524,20 @@
       });
     }
 
-    const __renderBeforeLibraryMode=render;
-    render=function(){
-      __renderBeforeLibraryMode();
+    function render(){
+      renderShelves();
+      renderFeaturedStrip();
+      requestAnimationFrame(()=>{
+        applyThemeUi();
+        applyOverviewUi();
+        applyRevealAnimations();
+        updateCinematicParallax();
+      });
       if(immersiveActive){
         libraryModeRenderState();
         requestAnimationFrame(libraryModeMeasure);
       }
-    };
+    }
 
     $("libraryModeBtn").addEventListener("click",enterLibraryMode);
     $("libraryModeExit").addEventListener("click",exitLibraryMode);

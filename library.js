@@ -399,8 +399,8 @@
       focus:null, returning:false
     };
     const FOLIO_TIMING = Object.freeze({
-      pull:340, extract:1120, unfold:1060, page:690,
-      fold:850, return:1320
+      pull:120, extract:480, unfold:490, page:270,
+      fold:360, return:430
     });
 
     function prefersReducedMotion(){
@@ -586,7 +586,7 @@
       const title=esc(b.title||"Ohne Titel");
       const author=esc(b.author||"Autor unbekannt");
       const tags=cleanTags(b.tags||[]);
-      const progress=readingPercent(b);
+      const progress=b.status==="read" && !Number(b.currentPage) ? 100 : readingPercent(b);
       const rating=Math.max(0,Math.min(5,Math.round(Number(b.rating)||0)));
       const stars=rating ? "★".repeat(rating)+"☆".repeat(5-rating) : "";
       const excerpt=String(b.description||"").trim();
@@ -613,10 +613,36 @@
           </div>
           <div class="folio-page folio-page-right">
             <div class="folio-page-scroll"><div class="folio-right-content">
-              <div class="folio-right-kicker">✦ &nbsp; Buchdetails</div>
-              <h3 class="folio-right-title">${title}</h3>
-              <div class="folio-right-author">${author}</div>
-              <div class="folio-stars">${stars || `<span class="folio-rating-caption">Noch nicht bewertet</span>`}</div>
+              <div class="folio-summary">
+                <div class="folio-bookplate phone-jacket">${folioCoverMedia(b)}</div>
+                <div>
+                  <div class="folio-right-kicker">${esc(statusLabel(b.status || "unread"))}</div>
+                  <h3 class="folio-right-title">${title}</h3>
+                  <div class="folio-right-author">${author}</div>
+                  ${b.series ? `<div class="folio-series">${esc(b.series)}${b.volume ? " · Band "+esc(b.volume) : ""}</div>` : ""}
+                  ${stars ? `<div class="folio-stars" aria-label="${rating} von 5 Sternen">${stars}</div>` : ""}
+                </div>
+              </div>
+              ${(b.pages||b.currentPage) ? `<div class="folio-progress">
+                <div class="folio-progress-head"><strong>Seite ${esc(b.currentPage || (b.status==="read" ? b.pages : 0))}${b.pages ? " von "+esc(b.pages) : ""}</strong>${b.pages ? `<span>${progress} %</span>` : ""}</div>
+                ${b.pages ? `<div class="folio-progress-track"><span style="width:${progress}%"></span></div>` : ""}
+              </div>` : ""}
+              <div class="folio-actions folio-primary">
+                <button type="button" data-folio-action="session">Lese-Session</button>
+                <button type="button" data-folio-action="edit">Bearbeiten</button>
+                <button type="button" data-folio-action="journal">Journal</button>
+                <button type="button" data-folio-action="favorite" aria-pressed="${!!b.favorite}">${b.favorite ? "★ Favorit" : "☆ Favorit"}</button>
+              </div>
+              ${excerpt ? `<details class="phone-excerpt"><summary>Klappentext</summary><p>${esc(excerpt)}</p></details>` : ""}
+              <div class="folio-section-title">Sammlung &amp; Welt</div>
+              <div class="folio-actions folio-links">
+                <button type="button" data-folio-action="collection">Zu Sammlung</button>
+                ${b.series ? `<button type="button" data-folio-action="series">Reihe öffnen</button>` : ""}
+                <button type="button" data-folio-action="worldbuilding">Reihen-Chronik</button>
+                <button type="button" data-folio-action="characterNetwork">Charakter-Netz</button>
+                <button type="button" data-folio-action="worldTimeline">Ereignis-Chronik</button>
+              </div>
+              <div class="folio-section-title">Buchdaten</div>
               <div class="folio-tags">
                 ${b.volume ? `<span class="folio-tag">Band ${esc(b.volume)}</span>` : ""}
                 ${b.genre ? `<span class="folio-tag">${esc(b.genre)}</span>` : ""}
@@ -624,23 +650,7 @@
                 ${tags.map(t=>`<span class="folio-tag">${esc(t)}</span>`).join("")}
               </div>
               ${info ? `<div class="folio-meta-grid">${info}</div>` : ""}
-              ${(b.pages||b.currentPage) ? `<div class="folio-progress">
-                <div class="folio-progress-head"><strong>Lesefortschritt</strong><span>${progress}%</span></div>
-                <div class="folio-progress-track"><span style="width:${progress}%"></span></div>
-                <div class="folio-progress-small">${esc(b.currentPage||0)}${b.pages ? ` / ${esc(b.pages)} Seiten` : " Seiten"}</div>
-              </div>` : ""}
               ${b.notes ? `<div class="folio-notes"><strong>Deine Notizen</strong>${esc(b.notes)}</div>` : ""}
-              <div class="folio-actions">
-                <button type="button" data-folio-action="collection">✦ &nbsp; Zu Sammlung</button>
-                <button type="button" data-folio-action="journal">📖 &nbsp; Journal</button>
-                <button type="button" data-folio-action="worldbuilding">🜁 &nbsp; Reihen-Chronik</button>
-                <button type="button" data-folio-action="characterNetwork">♞ &nbsp; Charakter-Netz</button>
-                <button type="button" data-folio-action="worldTimeline">⌛ &nbsp; Ereignis-Chronik</button>
-                <button type="button" data-folio-action="session">⏱ &nbsp; Lese-Session</button>
-                <button type="button" data-folio-action="edit">✎ &nbsp; Bearbeiten</button>
-                <button type="button" data-folio-action="favorite">${b.favorite ? "★ Favorit" : "☆ Als Favorit"}</button>
-                ${b.series ? `<button type="button" data-folio-action="series">Reihe öffnen</button>` : ""}
-              </div>
               <div class="folio-page-number">II</div>
             </div></div>
           </div>
@@ -685,7 +695,7 @@
         {transform:folioTransform(t.dx*.90,t.dy*.91,t.scale*1.04,t.angle*.92,-2),opacity:1,filter:"brightness(1.05)",offset:.18},
         {transform:folioTransform(t.dx*.42,t.dy*.45,t.scale+(1-t.scale)*.58,t.angle*.35,-1.5),opacity:1,filter:"brightness(1.08)",offset:.55},
         {transform:folioTransform(0,0,1,0),opacity:1,filter:"brightness(1)",offset:1}
-      ],{duration:FOLIO_TIMING.extract,delay:200,easing:"cubic-bezier(.22,.68,.18,1)",fill:"forwards"},token);
+      ],{duration:FOLIO_TIMING.extract,delay:50,easing:"cubic-bezier(.22,.68,.18,1)",fill:"forwards"},token);
       await Promise.all([pull,cover]);
       if(!folioCurrent(token)) return;
       folioCleanFlight();
@@ -779,11 +789,49 @@
       await Promise.all([travel,settle]);
       if(folioCurrent(token)) folioCleanFlight();
     }
+    function phoneFolio(){
+      return matchMedia("(max-width:700px), (max-width:940px) and (max-height:500px)").matches;
+    }
+    async function movePhoneCover(b,token,back=false){
+      if(!folioMotionEnabled()) return;
+      const plate=$("folioBook").querySelector(".phone-jacket");
+      const target=folioRect(plate);
+      const origin=folioMotion.origin;
+      const source=back ? folioRect(folioVisual(origin?.button)) : origin?.rect;
+      const duration=back ? 210 : 330;
+      const frames=[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}];
+      const options={duration,easing:"cubic-bezier(.2,.75,.24,1)",direction:back?"reverse":"normal"};
+      const panel=folioAnimate($("folioWindow"),frames,options,token);
+      if(!source || !target || !folioVisible(source) || !folioVisible(target) ||
+         target.top < $("detailsBody").getBoundingClientRect().top-1){
+        await panel;
+        return;
+      }
+      folioHideOrigin(origin);
+      const flight=folioFlightBook(b,target);
+      const t=folioFlightTransform(source,target,origin.isSpine);
+      plate.style.visibility="hidden";
+      try{
+        await Promise.all([panel,folioAnimate(flight,[
+          {transform:folioTransform(t.dx,t.dy,t.scale,t.angle)},
+          {transform:folioTransform(t.dx*.38,t.dy*.38,1+(t.scale-1)*.55,12,-3),offset:.46},
+          {transform:folioTransform(0,0,1)}
+        ],options,token)]);
+      }finally{
+        plate.style.visibility="";
+        flight.remove();
+      }
+    }
     function folioRefreshDetails(b){
       if(!$('detailsDialog').open || currentDetailBookId!==b.id) return;
+      const expanded=$("detailsBody").querySelector(".phone-excerpt")?.open;
+      const pageOffset=$("detailsBody").scrollTop;
       const oldScroll=$("folioBook")?.querySelector(".folio-page-right .folio-page-scroll")?.scrollTop||0;
       $("detailsBody").innerHTML=renderLuxuryDetails(b);
       folioSetPhase("open");
+      const excerpt=$("detailsBody").querySelector(".phone-excerpt");
+      if(excerpt) excerpt.open=!!expanded;
+      $("detailsBody").scrollTop=pageOffset;
       const right=$("folioBook").querySelector(".folio-page-right .folio-page-scroll");
       if(right) right.scrollTop=oldScroll;
       const fresh=findBookElement(b.id);
@@ -810,9 +858,20 @@
       $("folioHeading").textContent=b.title||"Buchdetails";
       folioSetWindowVisible(false);
       if(!dialog.open) dialog.showModal();
+      $("detailsBody").scrollTop=0;
       dialog.focus({preventScroll:true});
       folioAnnounce("Das Buch wird aus dem Regal gezogen.");
       try{
+        if(phoneFolio()){
+          folioSetWindowVisible(true);
+          folioSetPhase("opening");
+          await movePhoneCover(b,token);
+          if(!folioCurrent(token)) return;
+          folioSetPhase("open");
+          folioAnnounce("Buchdetails geöffnet.");
+          $("detailsCloseBtn").focus({preventScroll:true});
+          return;
+        }
         await folioExtract(b,folioMotion.origin,token);
         if(!folioCurrent(token)) return;
         folioSetWindowVisible(true);
@@ -841,6 +900,11 @@
       folioSetPhase("closing");
       folioAnnounce("Das Buch wird geschlossen und zurückgelegt.");
       try{
+        if(phoneFolio()){
+          if(b) await movePhoneCover(b,token,true);
+          if(folioCurrent(token)) folioCloseNow();
+          return;
+        }
         await folioCloseBook(token);
         if(!folioCurrent(token)) return;
         folioSetPhase("returning");
@@ -2708,7 +2772,7 @@
       closeDetailsAnimated();
     });
     $("detailsDialog").addEventListener("close",()=>{
-      if(folioMotion.phase!=="idle") folioCloseNow(false);
+      if(!$("detailsDialog").open && folioMotion.phase!=="idle") folioCloseNow(false);
     });
     $("detailsBody").addEventListener("click",e=>{
       const button=e.target.closest("[data-folio-action]");

@@ -2876,10 +2876,6 @@
       color:var(--muted);
       font-size:11px;
     }
-    .folio-actions [data-folio-action="journal"]{
-      border-color:rgba(216,179,107,.38);
-      color:#f1d8aa;
-    }
     @media(max-width:850px){
       .journal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
       .journal-months{grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -3210,4 +3206,61 @@
 @media(prefers-reduced-motion:reduce){
  #library .reveal-in{animation:none}
  #library .book.cover-mode:is(:hover,:active),#library .book.cover-mode:active .cover{transform:none;transition:none}
+}
+
+/* V17.2 – one compact reading page on phones, a spread on larger screens. */
+.phone-jacket,.phone-excerpt{display:none}
+.folio-series{color:#65513b;font-size:13px;line-height:1.4}
+.folio-summary{margin-bottom:14px;overflow-wrap:anywhere}
+.folio-summary .folio-right-author{margin-bottom:5px}
+.folio-summary .folio-stars{margin:5px 0 0;font-size:16px;color:#82581e}
+.folio-section-title{
+ display:flex;align-items:center;gap:12px;margin:20px 0 10px;
+ font:600 17px Georgia,serif;color:#533a24
+}
+.folio-section-title::after{content:"";flex:1;height:1px;background:#8a632b40}
+.folio-primary,.folio-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.folio-actions button{min-height:44px;font-size:13px;padding:8px 5px;overflow-wrap:anywhere}
+.folio-links button:first-child{background:#71503010;color:#4c3826;border-color:#694b2f33}
+.folio-links button:last-child:nth-child(odd){grid-column:1/-1}
+.folio-primary button[aria-pressed="true"]{background:#e6c58c;color:#55340e}
+.folio-progress-head{font-size:14px}
+.folio-progress-head:only-child{margin:0}
+.folio-tag{overflow-wrap:anywhere}
+.folio-cover-front img[hidden],.folio-bookplate img[hidden],.folio-flight-front img[hidden]{display:none}
+@media(max-width:700px),(max-width:940px) and (max-height:500px){
+ #detailsDialog.folio-dialog{
+   height:100dvh;
+   padding:calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left))
+ }
+ .folio-window{height:100%;max-width:580px;border-radius:17px;background:var(--panel)}
+ .folio-topbar{padding:5px 10px 5px 15px;background:var(--panel);color:var(--text)}
+ .folio-topbar-title span{font:600 10px system-ui;letter-spacing:.12em;color:var(--gold)}
+ .folio-topbar-title h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .folio-close{min-height:44px;padding:8px 13px}
+ .folio-body{padding:0 5px 5px;overflow-y:auto;overflow-x:hidden;flex:1}
+ #folioBook{height:auto;min-height:100%;display:block;transform:none!important;border:0;border-radius:10px;box-shadow:none;background:#f6ecd9}
+ #folioBook::before,#folioBook::after,.folio-page-left,.folio-gutter,.folio-turn-leaf,.folio-hinged-cover,.folio-page-number{display:none}
+ #folioBook .folio-page-right{position:relative;inset:auto;width:100%;height:auto;overflow:visible;border-radius:10px;background:linear-gradient(115deg,#fbf3e3,#f6ecd9 65%,#eddfc7)}
+ .folio-page-right::after{display:none}
+ #folioBook .folio-page-scroll{padding:17px;height:auto;overflow:visible}
+ #folioBook .folio-right-content{opacity:1;transition:none}
+ .folio-summary{display:grid;grid-template-columns:clamp(82px,26vw,128px) minmax(0,1fr);align-items:center;gap:15px}
+ .phone-jacket{display:block;width:100%;padding:0;border:0;border-radius:3px 6px 6px 3px;overflow:hidden}
+ .phone-jacket .folio-cover-fallback,.folio-flight-front .folio-cover-fallback{font-size:13px;padding:7px}
+ .folio-right-title{font-size:clamp(21px,6.1vw,31px);line-height:1.08;text-wrap:pretty;margin-bottom:6px}
+ .folio-right-kicker{color:#805523;margin-bottom:7px}
+ .folio-right-author{font-size:14px;color:#563d2a}
+ .folio-series{font-size:12px}
+ .folio-progress{margin-bottom:10px}
+ .phone-excerpt{display:block;margin-top:12px;border-block:1px solid #92673045}
+ .phone-excerpt summary{cursor:pointer;min-height:44px;padding:12px 0;font:600 16px Georgia,serif;color:#533a24}
+ .phone-excerpt p{font:16px/1.55 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+ .folio-meta-item .v,.folio-notes{font-size:14px}
+ .folio-actions button:active{filter:brightness(.9)}
+}
+@media(max-width:370px){
+ #folioBook .folio-page-scroll{padding:12px}
+ .folio-summary{gap:10px;grid-template-columns:74px minmax(0,1fr)}
+ .folio-actions button{font-size:12px}
 }

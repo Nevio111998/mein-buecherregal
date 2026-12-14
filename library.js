@@ -574,7 +574,9 @@
       folioCleanFlight();
       folioRestoreOrigin();
       const dialog=$("detailsDialog");
+      releasePhoneSheet();
       if(dialog.open) dialog.close();
+      $("folioWindow").style.opacity="";
       $("folioWindow").hidden=true;
       $("folioWindow").getAnimations?.().forEach(animation=>animation.cancel());
       $("folioWindow").style.visibility="";
@@ -806,49 +808,45 @@
     function phoneFolio(){
       return matchMedia("(max-width:700px), (max-width:940px) and (max-height:500px)").matches;
     }
-    async function movePhoneCover(b,token,back=false){
-      if(!folioMotionEnabled()) return;
+    // Keep the jacket, paper and controls on one composited mobile surface.
+    function movePhoneSheet(token,back=false){
+      if(prefersReducedMotion() || document.hidden) return;
       const panel=$("folioWindow");
-      const plate=$("folioBook").querySelector(".phone-jacket");
-      const origin=folioMotion.origin;
-      // Measure before moving the sheet. The jacket can be scrolled out of view.
-      const target=folioRect(plate);
-      const source=back ? folioRect(folioVisual(origin?.button)) : origin?.rect;
-      const body=$("detailsBody").getBoundingClientRect();
-      const canFly=folioVisible(source) && folioVisible(target) &&
-        target.top>=body.top-1 && target.top+target.height<=body.bottom+1;
-      const duration=canFly ? (back ? 350 : 500) : (back ? 170 : 240);
-      const shown={opacity:1,transform:"translate3d(0,0,0) scale(1)"};
-      const folded={opacity:0,transform:"translate3d(0,32px,0) scale(.94)"};
-      // Use forward timing in both directions so closing reacts on the first frame.
-      const sheetFrames=back ? [shown,folded] : [folded,shown];
-      const sheetDuration=canFly ? (back ? 235 : 340) : duration;
-      const delay=back ? 0 : duration-sheetDuration;
-      const sheet=folioAnimate(panel,sheetFrames,{
-        duration:sheetDuration,delay,fill:back ? "both" : "backwards",
-        easing:back ? "cubic-bezier(.3,0,.65,1)" : "cubic-bezier(.18,.7,.32,1)"
-      },token);
-      if(!canFly){
-        await sheet;
-        return;
-      }
-      folioHideOrigin(origin);
-      const flight=folioFlightBook(b,target);
-      const t=folioFlightTransform(source,target,origin.isSpine);
-      const shelf={transform:folioTransform(t.dx,t.dy,t.scale,t.angle)};
-      const lifted={transform:folioTransform(t.dx*.62,t.dy*.62,Math.max(1.22,t.scale*1.035),-10,-2)};
-      const jacket={transform:folioTransform(0,0,1,0)};
-      const frames=back ? [jacket,{...lifted,offset:.62},shelf] :
-                          [shelf,{...lifted,offset:.38},jacket];
-      plate.style.visibility="hidden";
-      try{
-        await Promise.all([sheet,folioAnimate(flight,frames,{
-          duration,easing:"cubic-bezier(.3,.08,.28,1)",fill:"both"
-        },token)]);
-      }finally{
-        plate.style.visibility="";
-        flight.remove();
-      }
+      const source=folioMotion.origin?.rect;
+      const x=source ? (source.cx-innerWidth/2)*.5 : 0;
+      const y=source ? (source.cy-innerHeight/2)*.5 : 45;
+      const duration=back ? 220 : 320;
+      return new Promise(resolve=>{
+        let frame,timeout,previous=null,elapsed=0;
+        const motion={cancel:finish};
+        function finish(){
+          cancelAnimationFrame(frame);
+          clearTimeout(timeout);
+          folioMotion.animations.delete(motion);
+          panel.style.transform="";
+          panel.style.opacity="";
+          resolve();
+        }
+        function draw(amount){
+          panel.style.transform=`translate3d(${x*amount}px,${y*amount}px,0) scale(${1-.28*amount})`;
+          panel.style.opacity=String(1-amount);
+        }
+        function tick(time){
+          if(!folioCurrent(token) || document.hidden) return finish();
+          // Do not charge first paint or a long layout stall to the transition.
+          if(previous!==null) elapsed+=Math.min(40,Math.max(0,time-previous));
+          previous=time;
+          if(elapsed>=duration) return finish();
+          const t=elapsed/duration;
+          const eased=t*t*(3-2*t);
+          draw(back ? eased : 1-eased);
+          frame=requestAnimationFrame(tick);
+        }
+        folioMotion.animations.add(motion);
+        draw(back ? 0 : 1);
+        timeout=setTimeout(finish,back ? 550 : 950);
+        frame=requestAnimationFrame(tick);
+      });
     }
     function folioRefreshDetails(b){
       if(!$('detailsDialog').open || currentDetailBookId!==b.id) return;
@@ -865,9 +863,48 @@
       const fresh=findBookElement(b.id);
       if(fresh){
         if(folioMotion.origin) folioMotion.origin.button=fresh;
-        folioHideOrigin({button:fresh});
+        if(!phoneFolio()) folioHideOrigin({button:fresh});
       }
     }
+    // Native modal entry makes WebKit invalidate every card in a large shelf.
+    // Keep the phone sheet above the shelf, but below any nested native dialogs.
+    function presentFolio(dialog){
+      if(!phoneFolio() || document.querySelector("dialog[open]")){
+        dialog.showModal();
+        return;
+      }
+      dialog.setAttribute("aria-modal","true");
+      dialog.show();
+    }
+    function releasePhoneSheet(){
+      $("detailsDialog").removeAttribute("aria-modal");
+    }
+    function phoneSheetOnTop(){
+      return $("detailsDialog").hasAttribute("aria-modal") &&
+        !document.querySelector("dialog[open]:not(#detailsDialog)");
+    }
+    document.addEventListener("focusin",event=>{
+      if(phoneSheetOnTop() && !$("detailsDialog").contains(event.target)){
+        $("detailsDialog").focus({preventScroll:true});
+      }
+    });
+    document.addEventListener("keydown",event=>{
+      if(!phoneSheetOnTop()) return;
+      if(event.key==="Escape"){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeDetailsAnimated();
+      }else if(event.key==="Tab"){
+        const controls=[...$("detailsDialog").querySelectorAll("button:not(:disabled),summary")]
+          .filter(el=>!el.closest("[inert]") && el.getClientRects().length);
+        const first=controls[0],last=controls.at(-1);
+        if(!first || event.target===$("detailsDialog") ||
+           event.target===(event.shiftKey ? first : last)){
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus({preventScroll:true});
+        }
+      }
+    },true);
     async function openDetails(id,event=null){
       const b=books.find(x=>String(x.id)===String(id));
       if(!b) return;
@@ -885,7 +922,7 @@
       $("folioBook").dataset.phase="closed";
       $("folioHeading").textContent=b.title||"Buchdetails";
       folioSetWindowVisible(false);
-      if(!dialog.open) dialog.showModal();
+      if(!dialog.open) presentFolio(dialog);
       $("detailsBody").scrollTop=0;
       dialog.focus({preventScroll:true});
       folioAnnounce("Das Buch wird aus dem Regal gezogen.");
@@ -893,7 +930,7 @@
         if(phoneFolio()){
           folioSetWindowVisible(true);
           folioSetPhase("opening");
-          await movePhoneCover(b,token);
+          await movePhoneSheet(token);
           if(!folioCurrent(token)) return;
           folioSetPhase("open");
           folioAnnounce("Buchdetails geöffnet.");
@@ -929,7 +966,7 @@
       folioAnnounce("Das Buch wird geschlossen und zurückgelegt.");
       try{
         if(phoneFolio()){
-          if(b) await movePhoneCover(b,token,true);
+          await movePhoneSheet(token,true);
           if(folioCurrent(token)) folioCloseNow();
           return;
         }

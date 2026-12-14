@@ -3264,3 +3264,17 @@
  .folio-summary{gap:10px;grid-template-columns:74px minmax(0,1fr)}
  .folio-actions button{font-size:12px}
 }
+
+/* A full-screen live blur repaints the whole shelf during iOS transitions. */
+@media(max-width:700px),(max-width:940px) and (max-height:500px){
+ #detailsDialog.folio-dialog::backdrop{
+   -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(8,7,6,.78)
+ }
+ .folio-flight-book{will-change:transform}
+ .folio-flight-front{border:0;box-shadow:0 6px 16px #0006}
+ .folio-flight-front img{object-fit:contain}
+ #detailsDialog:is([data-phase="opening"],[data-phase="closing"]) .folio-window{
+   will-change:opacity,transform;box-shadow:none
+ }
+ #detailsDialog[data-phase="closing"] .folio-window{pointer-events:none}
+}

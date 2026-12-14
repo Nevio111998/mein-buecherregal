@@ -433,18 +433,29 @@
     }
     async function folioAnimate(element,frames,options,token){
       if(!folioMotionEnabled() || !element || !folioCurrent(token)) return false;
-      let animation;
+      let animation,deadline;
       try{
         animation=element.animate(frames,options);
         folioMotion.animations.add(animation);
-        await animation.finished;
+        // A suspended or interrupted WebKit animation can outlive its dialog.
+        // Always release the interaction lock, even without a finish signal.
+        const completed=await Promise.race([
+          animation.finished.then(()=>true),
+          new Promise(resolve=>{
+            deadline=setTimeout(()=>resolve(false),options.duration+(options.delay||0)+160);
+          })
+        ]);
+        if(!completed){
+          animation.cancel();
+          return false;
+        }
       }catch{return false}
       finally{
+        clearTimeout(deadline);
         if(animation) folioMotion.animations.delete(animation);
       }
       return folioCurrent(token);
     }
-    function folioWait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
     function folioRect(element){
       if(!element || !element.isConnected) return null;
       const r=element.getBoundingClientRect();
@@ -549,6 +560,8 @@
     }
     function folioSetWindowVisible(visible){
       const windowEl=$("folioWindow");
+      // The window persists between books, unlike the temporary flight element.
+      windowEl.getAnimations?.().forEach(animation=>animation.cancel());
       windowEl.hidden=false;
       windowEl.style.visibility=visible?"visible":"hidden";
       windowEl.inert=!visible;
@@ -563,6 +576,7 @@
       const dialog=$("detailsDialog");
       if(dialog.open) dialog.close();
       $("folioWindow").hidden=true;
+      $("folioWindow").getAnimations?.().forEach(animation=>animation.cancel());
       $("folioWindow").style.visibility="";
       $("folioWindow").removeAttribute("aria-hidden");
       $("folioWindow").inert=false;
@@ -794,29 +808,43 @@
     }
     async function movePhoneCover(b,token,back=false){
       if(!folioMotionEnabled()) return;
+      const panel=$("folioWindow");
       const plate=$("folioBook").querySelector(".phone-jacket");
-      const target=folioRect(plate);
       const origin=folioMotion.origin;
+      // Measure before moving the sheet. The jacket can be scrolled out of view.
+      const target=folioRect(plate);
       const source=back ? folioRect(folioVisual(origin?.button)) : origin?.rect;
-      const duration=back ? 210 : 330;
-      const frames=[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}];
-      const options={duration,easing:"cubic-bezier(.2,.75,.24,1)",direction:back?"reverse":"normal"};
-      const panel=folioAnimate($("folioWindow"),frames,options,token);
-      if(!source || !target || !folioVisible(source) || !folioVisible(target) ||
-         target.top < $("detailsBody").getBoundingClientRect().top-1){
-        await panel;
+      const body=$("detailsBody").getBoundingClientRect();
+      const canFly=folioVisible(source) && folioVisible(target) &&
+        target.top>=body.top-1 && target.top+target.height<=body.bottom+1;
+      const duration=canFly ? (back ? 350 : 500) : (back ? 170 : 240);
+      const shown={opacity:1,transform:"translate3d(0,0,0) scale(1)"};
+      const folded={opacity:0,transform:"translate3d(0,32px,0) scale(.94)"};
+      // Use forward timing in both directions so closing reacts on the first frame.
+      const sheetFrames=back ? [shown,folded] : [folded,shown];
+      const sheetDuration=canFly ? (back ? 235 : 340) : duration;
+      const delay=back ? 0 : duration-sheetDuration;
+      const sheet=folioAnimate(panel,sheetFrames,{
+        duration:sheetDuration,delay,fill:back ? "both" : "backwards",
+        easing:back ? "cubic-bezier(.3,0,.65,1)" : "cubic-bezier(.18,.7,.32,1)"
+      },token);
+      if(!canFly){
+        await sheet;
         return;
       }
       folioHideOrigin(origin);
       const flight=folioFlightBook(b,target);
       const t=folioFlightTransform(source,target,origin.isSpine);
+      const shelf={transform:folioTransform(t.dx,t.dy,t.scale,t.angle)};
+      const lifted={transform:folioTransform(t.dx*.62,t.dy*.62,Math.max(1.22,t.scale*1.035),-10,-2)};
+      const jacket={transform:folioTransform(0,0,1,0)};
+      const frames=back ? [jacket,{...lifted,offset:.62},shelf] :
+                          [shelf,{...lifted,offset:.38},jacket];
       plate.style.visibility="hidden";
       try{
-        await Promise.all([panel,folioAnimate(flight,[
-          {transform:folioTransform(t.dx,t.dy,t.scale,t.angle)},
-          {transform:folioTransform(t.dx*.38,t.dy*.38,1+(t.scale-1)*.55,12,-3),offset:.46},
-          {transform:folioTransform(0,0,1)}
-        ],options,token)]);
+        await Promise.all([sheet,folioAnimate(flight,frames,{
+          duration,easing:"cubic-bezier(.3,.08,.28,1)",fill:"both"
+        },token)]);
       }finally{
         plate.style.visibility="";
         flight.remove();
@@ -2766,6 +2794,11 @@
     $("coverUploadFile").addEventListener("change",handleCoverFileChange);
     $("coverPhotoFile").addEventListener("change",handleCoverFileChange);
 
+    document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden || !$("detailsDialog").open || !phoneFolio()) return;
+      if(folioMotion.phase==="closing") folioCloseNow(false);
+      else if(folioMotion.phase==="opening") folioCancelAnimations();
+    });
     $("detailsCloseBtn").addEventListener("click",closeDetailsAnimated);
     $("detailsDialog").addEventListener("cancel",e=>{
       e.preventDefault();

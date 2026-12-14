@@ -1,5 +1,7 @@
-const APP_VERSION = "17.1";
-document.getElementById("appVersion").textContent = APP_VERSION;
+const APP_VERSION = "17.1.1";
+document.querySelectorAll("[data-app-version]").forEach(el => {
+  el.textContent = "V" + APP_VERSION;
+});
     /* =====================================================
        VERSION 10.3 - DATA SAFETY
        ===================================================== */

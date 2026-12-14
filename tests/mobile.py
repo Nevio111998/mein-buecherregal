@@ -18,6 +18,10 @@ def check(browser, width, height, top, bottom, side):
         return box
 
     title = safe(".mast h1")
+    safe(".mast .release")
+    version = "V" + page.evaluate("APP_VERSION")
+    expect(page.locator(".mast .release")).to_have_text(version)
+    expect(page.locator("#appVersion")).to_have_text(version)
     button = safe("#addBtn")
     assert button["width"] >= 44 and button["height"] >= 44
     assert abs(title["y"] + title["height"]/2 - button["y"] - button["height"]/2) < 2

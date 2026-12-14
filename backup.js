@@ -1,4 +1,4 @@
-const APP_VERSION = "18.0";
+const APP_VERSION = "18.1";
 document.querySelectorAll("[data-app-version]").forEach(el => {
   el.textContent = "V" + APP_VERSION;
 });
@@ -155,7 +155,7 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
       const legacy=Array.isArray(data);
       const obj=legacy?{books:data}:data;
       if(!obj||typeof obj!=="object"||!Array.isArray(obj.books)) throw new Error("Diese Datei enthält keine gültige Bücherliste.");
-      if(Number(obj.schemaVersion||1)>10) throw new Error("Das Backup stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.");
+      if(Number(obj.schemaVersion||1)>11) throw new Error("Das Backup stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.");
       if(obj.books.length>100000) throw new Error("Das Backup enthält zu viele Bücher.");
       const seenIds=new Set();
       const incoming=obj.books.map((b,i)=>{
@@ -176,6 +176,7 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
         exportedAt:typeof obj.exportedAt==="string"?obj.exportedAt:null,
         app:obj.app||"Mein Bücherregal",version:String(obj.version||"älteres Backup"),schemaVersion:obj.schemaVersion||1,
         books:incoming,seriesMeta:meta&&typeof meta==="object"&&!Array.isArray(meta)?meta:{},
+        worldImages:obj.worldImages,
         hasSeriesMeta:Object.prototype.hasOwnProperty.call(obj,"seriesMeta"),
         collections:hasCollections?normalizeCollectionsV13(obj.collections,true):null,
         hasCollections,
@@ -260,20 +261,20 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
       }
     }
 
-    function restoreBackupReplace(){
+    async function restoreBackupReplace(){
       if(!pendingImportBackup)return;
       const data=pendingImportBackup;
       const plan=collectionImportPlan(data,"replace");
       if(!confirm(`Aktuelle Sammlung (${books.length} Bücher) durch ${plan.books.length} Bücher aus dem Backup ersetzen? ${data.hasCollections?"Auch die Sammlungen werden ersetzt.":"Die vorhandenen Sammlungen bleiben erhalten."} ${data.hasReadingSessions?" Auch der Session-Verlauf wird ersetzt.":" Ältere Backups ohne Sessions behalten deinen vorhandenen Session-Verlauf."} Bitte bestätige erst, wenn du eine Sicherheitskopie der aktuellen Daten gespeichert hast.`))return;
-      if(commitImportV13(data,"replace",plan))alert(`${books.length} Bücher wurden wiederhergestellt. ${collections.length} Sammlungen sind verfügbar.`);
+      if(await WorldDesign.restore(data,"replace",plan))alert(`${books.length} Bücher wurden wiederhergestellt. ${collections.length} Sammlungen sind verfügbar.`);
     }
 
-    function restoreBackupMerge(){
+    async function restoreBackupMerge(){
       if(!pendingImportBackup)return;
       const data=pendingImportBackup;
       const plan=collectionImportPlan(data,"merge");
       if(!confirm(`${plan.added} neue Bücher und ${plan.collectionAdded} neue Sammlungen hinzufügen? Vorhandene Buchdaten bleiben unverändert; Sammlungsmitgliedschaften werden ergänzt.`))return;
-      if(commitImportV13(data,"merge",plan))alert(`${plan.added} neue Bücher und ${plan.collectionAdded} neue Sammlungen hinzugefügt. Vorhandene Bücher wurden nicht überschrieben.`);
+      if(await WorldDesign.restore(data,"merge",plan))alert(`${plan.added} neue Bücher und ${plan.collectionAdded} neue Sammlungen hinzugefügt. Vorhandene Bücher wurden nicht überschrieben.`);
     }
 
     /* =====================================================
@@ -376,6 +377,14 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
     function commitImportV13(data,mode,plan){
       const old=backupSnapshotV13();
       const meta=mode==="replace"?(data.hasSeriesMeta?data.seriesMeta:old.seriesMeta):{...data.seriesMeta,...old.seriesMeta};
+      // Retain custom designs when restoring a pre-editor backup. Local choices win on merge.
+      for(const [key,entry] of Object.entries(old.seriesMeta)){
+        if(mode==="merge" && !entry?.design && data.seriesMeta[key]?.design){
+          meta[key]={...entry,design:data.seriesMeta[key].design};
+        }else if(mode==="replace" && data.schemaVersion<11 && entry?.design){
+          meta[key]={...meta[key],design:entry.design};
+        }
+      }
       const plannedJournal=journalImportPlanV14(data,plan,mode);
       let plannedSessions;
       try{plannedSessions=window.ReadingSessions.planImport(data,mode,plan)}

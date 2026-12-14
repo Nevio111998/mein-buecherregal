@@ -16,7 +16,7 @@
   <title>Mein Bücherregal</title>
   <link rel="stylesheet" href="library.css?v=17.2.2" />
   <link rel="stylesheet" href="navigation.css?v=17.1.1" />
-  <link rel="stylesheet" href="worlds.css?v=18.0" />
+  <link rel="stylesheet" href="worlds.css?v=18.1" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -780,8 +780,8 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=18.0"></script>
-  <script src="library.js?v=18.0"></script>
+  <script src="backup.js?v=18.1"></script>
+  <script src="library.js?v=18.1"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
@@ -789,6 +789,34 @@
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
   <script src="navigation.js?v=17.1"></script>
-  <script src="worlds.js?v=18.0"></script>
+  <dialog id="realmEditor" aria-labelledby="realmName">
+    <header><h2 id="realmName">Welt gestalten</h2><button id="realmCancel" type="button">Abbrechen</button></header>
+    <div id="realmPreview"></div>
+    <div class="realm-scroll"><fieldset>
+      <div class="realm-files">
+        <div><label>Hintergrundbild<input aria-label="Hintergrundbild" type="file" accept="image/*" data-slot="background"></label>
+        <button id="remove-background" type="button" data-remove="background" hidden>Entfernen</button></div>
+        <div><label>Wappen<input aria-label="Wappen" type="file" accept="image/*" data-slot="crest"></label>
+        <button id="remove-crest" type="button" data-remove="crest" hidden>Entfernen</button></div>
+      </div>
+      <h3>Bildausschnitt</h3>
+      <div class="realm-ranges">
+        <label>Zoom<input type="range" data-field="zoom" min="100" max="250"></label>
+        <label>Helligkeit<input type="range" data-field="light" min="20" max="150"></label>
+        <label>Horizontal<input type="range" data-field="x" min="0" max="100"></label>
+        <label>Vertikal<input type="range" data-field="y" min="0" max="100"></label>
+      </div>
+      <h3>Farben</h3>
+      <div class="realm-colors">
+        <label>Hauptfarbe<input type="color" data-field="main"></label>
+        <label>Akzentfarbe<input type="color" data-field="accent"></label>
+      </div>
+      <label class="realm-caption">Motto<input type="text" maxlength="100" placeholder="Dein Zitat für diese Welt" data-field="motto"></label>
+    </fieldset></div>
+    <div id="realmError" role="status"></div>
+    <footer><button id="realmReset" type="button">Zurücksetzen</button><button id="realmSave" type="button">Speichern</button></footer>
+  </dialog>
+  <script src="world-design.js?v=18.1"></script>
+  <script src="worlds.js?v=18.1"></script>
 </body>
 </html>

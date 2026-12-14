@@ -1,0 +1,66 @@
+#worlds{
+ width:min(1000px,96vw);height:min(900px,94dvh);padding:0;
+ background:linear-gradient(150deg,var(--panel),var(--bg));color:var(--text);
+ border:1px solid #d0b4844a;overflow:hidden
+}
+#worlds[open]{display:flex;flex-direction:column}
+#worlds button,#worlds select,#worldQuery{
+ color:inherit;font:inherit;min-height:44px;background:#ffffff08;
+ border:1px solid #ffffff20;border-radius:12px;padding:10px 13px;cursor:pointer
+}
+#worlds :is(button,input,select):focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#worlds button:active{filter:brightness(1.2)}
+#worlds button:disabled{opacity:.5}
+#worlds button[hidden]{display:none}
+#worlds .atlas-bar,.atlas-tools,.atlas-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#worlds .atlas-bar{padding:10px 15px;border-bottom:1px solid #ffffff19}
+#worldTitle,.atlas-heading h3{font:normal 25px Georgia,serif;margin:0}
+#worlds #worldClose{font:26px/1 Georgia,serif;width:44px;padding:0;border-radius:50%}
+#worlds #worldBack,.atlas-tools label,#worlds .atlas-heading button{font-size:14px;color:var(--gold)}
+#worldScroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px}
+#worldQuery{width:100%;font-size:16px;margin-bottom:16px;cursor:text}
+#worldCards,.atlas-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+#worlds .atlas-scene{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+ justify-content:flex-end;align-items:flex-start;gap:7px;text-align:left;
+ min-height:175px;padding:20px;border-radius:15px;color:#fff5dd;
+ border:1px solid #f9d58b47;background:linear-gradient(175deg,var(--night),var(--dawn));
+ box-shadow:0 8px 18px #0003
+}
+#worlds [data-theme-id="orbit"]{--night:#1d1227;--dawn:#da4734;--far:#7d3334;--near:#290f20;--sun:#ffcc8c}
+#worlds [data-theme-id="peaks"]{--night:#111736;--dawn:#779cdd;--far:#384675;--near:#111831;--sun:#defbff}
+#worlds [data-theme-id="sea"]{--night:#154454;--dawn:#ffb668;--far:#546973;--near:#092c39;--sun:#ffe9a5}
+#worlds [data-theme-id="forest"]{--night:#152638;--dawn:#8ebbb1;--far:#346462;--near:#0b2929;--sun:#daffdc}
+#worlds [data-theme-id="keep"]{--night:#28163a;--dawn:#bd6c75;--far:#623559;--near:#21152e;--sun:#ffd8a9}
+.atlas-art{position:absolute;inset:0;width:100%;height:100%;color:var(--sun);z-index:-2}
+.atlas-scene::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#090811c9,transparent 85%),linear-gradient(0deg,#090913ed,transparent 75%)}
+.atlas-label{font:600 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--sun);max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atlas-scene strong{font:normal 28px/1.04 Georgia,serif;max-width:80%;overflow-wrap:anywhere;text-shadow:0 2px 5px #000}
+.atlas-summary{font-size:13px}
+.atlas-line{margin-top:5px;width:100%;height:3px;background:#ffffff30}
+.atlas-line i{display:block;height:100%;background:var(--sun)}
+#worldPage .atlas-scene{min-height:clamp(185px,27vw,280px)}
+#worldPage .atlas-scene strong{font-size:clamp(30px,5vw,48px)}
+#worldPage .atlas-art{width:auto;min-width:100%;left:auto}
+.atlas-tools,.atlas-heading{margin:14px 0}
+#worlds select{color-scheme:dark;font-size:16px;max-width:64%;background:var(--panel2)}
+#worlds .atlas-resume{width:100%;padding:14px;color:var(--bg);background:var(--gold);font-weight:650;overflow-wrap:anywhere}
+.atlas-portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 20px}
+#worlds .atlas-portals button{font-size:13px;padding:10px 4px;overflow-wrap:anywhere}
+.atlas-portals strong{display:block;font:normal 26px Georgia,serif;color:var(--gold);margin-bottom:5px}
+#worlds .atlas-book{display:grid;grid-template-columns:44px minmax(0,1fr) 12px;align-items:center;text-align:left;gap:12px;padding:10px}
+.atlas-book strong{display:block;font:normal 18px/1.2 Georgia,serif;overflow-wrap:anywhere;margin:3px 0}
+.atlas-book small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.atlas-cover{display:grid;place-items:center;position:relative;aspect-ratio:2/3;border:1px solid #dbba7966;background:var(--wood2);color:var(--gold);border-radius:3px;overflow:hidden}
+.atlas-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#worldMessage:not(:empty){margin:10px 0}
+#detailsDialog .folio-actions [data-folio-action="world"]{grid-column:1/-1;background:#503720;color:#fff1d2}
+@media(max-width:700px){
+ #worlds{width:100%;height:100dvh;border-radius:16px}
+ #worldScroll{padding:12px}
+ #worlds .atlas-scene{padding:15px;min-height:158px}
+ #worlds .atlas-bar{padding:7px 12px}
+ #worlds .atlas-portals button{font-size:12px}
+ #worlds .atlas-books{gap:8px}
+ #dock button{padding-inline:1px;min-width:0}
+}

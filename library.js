@@ -123,6 +123,9 @@
       const groupBy = $("groupBy").value;
       const viewMode = currentViewMode();
 
+      const filters = Number(f!=="all") + Number(groupBy!=="none");
+      $("filterToggle").querySelector("span").textContent = filters ? "Filter · "+filters : "Filter";
+      $("filterToggle").classList.toggle("filtered", !!filters);
       renderDashboard();
       renderSeriesInsights();
 
@@ -161,6 +164,17 @@
         return;
       }
 
+      if(!filtered.length && books.length){
+        $("library").innerHTML = '<div class="empty">Keine Treffer.<br><button class="btn secondary" id="clearSearch">Suche und Filter zurücksetzen</button></div>';
+        $("clearSearch").onclick = () => {
+          $("search").value = "";
+          $("filter").value = "all";
+          $("groupBy").value = "none";
+          render();
+          $("filterToggle").focus({preventScroll:true});
+        };
+        return;
+      }
       if(!filtered.length){
         $("library").innerHTML = `<div class="empty">Noch keine passenden Bücher im Regal.<br><br><button class="btn primary" onclick="openNew()">＋ Erstes Buch hinzufügen</button></div>`;
         return;
@@ -190,7 +204,11 @@
         }else if(groupBy==="genre"){
           plaqueSub=authors.length===1 ? authors[0] : `${arr.length} Bücher`;
         }else{
-          plaqueSub=`${arr.length} ${arr.length===1 ? "Buch" : "Bücher"}`;
+          const wishes = arr.filter(b=>b.status==="wishlist").length;
+          plaqueSub = wishes && wishes < arr.length
+            ? `${arr.length-wishes} im Regal · ${wishes} Wünsche`
+            : `${arr.length} ${arr.length===1 ? "Buch" : "Bücher"}`;
+
         }
 
         return `
@@ -294,18 +312,22 @@
     }
 
     function bookCard(b){
-      const img = b.cover
-        ? `<img src="${esc(b.cover)}" alt="" onerror="this.parentElement.innerHTML='<div class=&quot;fallback&quot;>${esc((b.title||"Buch").slice(0,50))}</div><span class=&quot;badge&quot;>${esc(statusLabel(b.status))}</span>'">`
-        : `<div class="fallback">${esc((b.title||"Buch").slice(0,50))}</div>`;
+      const title = esc(b.title || "Ohne Titel");
+      const status = b.status || "unread";
+      const tone = [162,207,346,27,262,191][stableHash(b.series || b.title || "") % 6];
+      const progress = status==="reading" && Number(b.pages)>0 ? readingPercent(b) : null;
       return `
-        <button class="book cover-mode" data-book-id="${esc(b.id)}" onclick="openDetails('${b.id}', event)">
-          <div class="cover">
-            ${img}
-            ${b.favorite ? `<span class="favorite-star">★</span>` : ``}
-            <span class="badge">${esc(statusLabel(b.status))}</span>
+        <button class="book cover-mode" data-book-id="${esc(b.id)}" data-status="${esc(status)}" onclick="openDetails(this.dataset.bookId, event)">
+          <div class="cover" style="--tone:${tone}">
+            <div class="binding" aria-hidden="true">
+              <span>✧</span><strong>${title}</strong><small>${esc(b.author || "")}</small>
+            </div>
+            ${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}
+            ${b.favorite ? '<span class="favorite-star" aria-label="Favorit">★</span>' : ""}
           </div>
-          <div class="book-title">${esc(b.title)}</div>
+          <div class="book-title">${title}</div>
           <div class="book-author">${esc(b.author || "Unbekannt")}</div>
+          <div class="book-state">${esc(statusLabel(status))}${progress===null ? "" : " · "+progress+" %"}</div>
         </button>
       `;
     }
@@ -2255,6 +2277,8 @@
     }
 
     function updateCinematicParallax(){
+      // Keep the wood stationary while swiping through a large library.
+      if(window.matchMedia("(max-width: 940px)").matches) return;
       if(!ambientEnabled() || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
         document.querySelectorAll(".shelf").forEach(el=>el.style.backgroundPosition="");
         for(const selector of [".lamp-left",".lamp-right",".deco-left",".deco-right",".glyph-one",".glyph-two"]){

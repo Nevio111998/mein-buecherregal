@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="world-timeline.css?v=16.0" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <title>Mein Bücherregal</title>
-  <link rel="stylesheet" href="library.css?v=17.0" />
-  <link rel="stylesheet" href="navigation.css?v=17.0.1" />
+  <link rel="stylesheet" href="library.css?v=17.1" />
+  <link rel="stylesheet" href="navigation.css?v=17.1" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -120,10 +120,10 @@
 
   </dialog>
   <nav id="dock" aria-label="Schnellzugriff">
-    <button data-go="shelves">Regal</button>
-    <button data-go="readingSessionsBtn">Lesen</button>
-    <button data-go="quickScanBtn">Scannen</button>
-    <button data-go="menu" aria-haspopup="dialog">Menü</button>
+    <button data-go="shelves"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M4 17V5h4v12H4Zm4 0V3h4v14H8Zm8 0L13 6l4-1 3 11-4 1Z"/></svg>Regal</button>
+    <button data-go="readingSessionsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Lesen</button>
+    <button data-go="quickScanBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9v6m3-6v6m4-6v6m3-6v6"/></svg>Scannen</button>
+    <button data-go="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menü</button>
   </nav>
   <div class="app">
     <header class="mast">
@@ -138,7 +138,11 @@
       <button id="continueBook">Lesen</button>
     </section>
     <div class="toolbar" id="shelves" tabindex="-1">
-      <input class="search" id="search" aria-label="Bibliothek durchsuchen" placeholder="Titel, Autor oder Reihe suchen …" />
+      <input class="search" id="search" type="search" aria-label="Bibliothek durchsuchen" placeholder="Titel, Autor, Reihe …" />
+      <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filter groupBy viewToggle">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        <span>Filter</span>
+      </button>
       <select id="filter" aria-label="Status">
         <option value="all">Alle Status</option>
         <option value="unread">Ungelesen</option>
@@ -759,14 +763,14 @@
   <input type="file" id="importFile" accept="application/json" hidden />
 
   <script src="https://unpkg.com/@zxing/browser@0.2.1/umd/zxing-browser.min.js"></script>
-  <script src="backup.js?v=17.0.1"></script>
-  <script src="library.js?v=17.0"></script>
+  <script src="backup.js?v=17.1"></script>
+  <script src="library.js?v=17.1"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
   <script src="reading-sessions.js?v=15.8"></script>
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
-  <script src="navigation.js?v=17.0"></script>
+  <script src="navigation.js?v=17.1"></script>
 </body>
 </html>

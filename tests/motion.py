@@ -1,4 +1,4 @@
-"""Verify actual cover motion, interruption and lost completion callbacks."""
+"""Verify mobile sheet motion, interruption and lost completion callbacks."""
 from smoke import os, sync_playwright, expect, route, BOOK
 
 
@@ -26,8 +26,8 @@ def check(browser):
     p.evaluate("""() => {
       window.samples={opening:[],closing:[]};
       function sample(){
-        const cover=document.querySelector('.folio-flight-book');
-        if(cover) samples[folioMotion.phase]?.push(cover.getBoundingClientRect().top);
+        const panel=document.getElementById('folioWindow');
+        if(panel.style.opacity!=="0") samples[folioMotion.phase]?.push(panel.getBoundingClientRect().width);
         requestAnimationFrame(sample);
       }
       sample();
@@ -37,9 +37,18 @@ def check(browser):
     p.tap("#detailsCloseBtn")
     restored()
     samples=p.evaluate("samples")
-    for phase,direction in (("opening",-1),("closing",1)):
+    for phase,direction in (("opening",1),("closing",-1)):
         frames=samples[phase]
-        assert len(frames)>=3 and direction*(frames[-1]-frames[0])>60, samples
+        assert len(set(frames))>=3 and max(frames)-min(frames)>45, samples
+        assert direction*(frames.index(max(frames))-frames.index(min(frames)))>0, samples
+
+    # Escape and nested controls must release keyboard focus back to the shelf.
+    card.tap()
+    expect(dialog).to_have_attribute("data-phase","open")
+    p.keyboard.press("Shift+Tab")
+    assert p.evaluate("document.activeElement.closest('#detailsDialog')!==null")
+    p.keyboard.press("Escape")
+    restored()
 
     # Interrupt before the first frame, then reopen the same book.
     p.evaluate("""() => {
@@ -54,26 +63,28 @@ def check(browser):
     p.tap("#detailsCloseBtn")
     restored()
 
-    # Simulate a browser that never settles the animation's finished promise.
+    # Drop animation frame callbacks and verify that the timeout releases the UI.
     p.evaluate("""() => {
-      const native=Element.prototype.animate;
-      Element.prototype.animate=function(...args){
-        const a=native.apply(this,args);
-        Object.defineProperty(a,'finished',{value:new Promise(()=>{})});
-        return a;
+      window.withoutFrames = action=>{
+        const native=window.requestAnimationFrame;
+        window.requestAnimationFrame=()=>0;
+        try {action()} finally {window.requestAnimationFrame=native}
       };
+      withoutFrames(()=>document.querySelector('.cover-mode').click());
     }""")
-    card.tap()
-    expect(dialog).to_have_attribute("data-phase","open",timeout=1500)
-    p.tap("#detailsCloseBtn")
+    expect(dialog).to_have_attribute("data-phase","open",timeout=2000)
+    p.evaluate("withoutFrames(()=>document.querySelector('#detailsCloseBtn').click())")
     restored()
     assert not errors, errors
-    print("Cover motion and recovery OK")
+    print("Sheet motion and recovery OK")
     p.close()
 
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),args=["--disable-gpu"])
+        if os.getenv("WEBKIT_PATH"):
+            browser=pw.webkit.launch(executable_path=os.environ["WEBKIT_PATH"])
+        else:
+            browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),args=["--disable-gpu"])
         check(browser)
         browser.close()

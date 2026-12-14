@@ -1803,8 +1803,10 @@
       setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     }
 
-    function exportJsonBackup(){
-      const backup=currentBackupObject();
+    async function exportJsonBackup(){
+      let backup;
+      try{backup=await WorldDesign.completeBackup()}
+      catch(err){alert(err.message||"Weltenbilder konnten nicht gesichert werden.");return}
       downloadBlob(JSON.stringify(backup,null,2),"application/json",`mein-buecherregal-backup-${backup.exportedAt.slice(0,10)}.json`);
       setBackupState(backup.exportedAt);
     }
@@ -2802,8 +2804,10 @@
     $("printLibraryBtn").addEventListener("click",printLibrary);
     $("importJsonBtn").addEventListener("click",()=>$("importFile").click());
     $("persistStorageBtn").addEventListener("click",requestPersistentStorage);
-    $("replaceImportBtn").addEventListener("click",()=>{
-      const snapshot=currentBackupObject();
+    $("replaceImportBtn").addEventListener("click",async()=>{
+      let snapshot;
+      try{snapshot=await WorldDesign.completeBackup()}
+      catch(err){alert(err.message||"Sicherheitskopie nicht möglich.");return}
       downloadBlob(JSON.stringify(snapshot,null,2),"application/json",`mein-buecherregal-vor-import-${snapshot.exportedAt.replace(/[:.]/g,"-")}.json`);
       if(confirm("Eine Sicherheitskopie deiner aktuellen Bücher und Sammlungen wurde zum Download angeboten. Hast du die Datei in Dateien/iCloud gesichert oder möchtest du den Import trotzdem fortsetzen? Mit Abbrechen bleibt alles unverändert.")) restoreBackupReplace();
     });

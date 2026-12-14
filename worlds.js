@@ -65,7 +65,7 @@
     for(const b of books){
       const name=String(b.series||"").trim(), key=seriesKey(name);
       if(!key) continue;
-      if(!worlds.has(key)) worlds.set(key,{name,key,items:[],theme:themeFor(key,meta[key]?.landscape)});
+      if(!worlds.has(key)) worlds.set(key,{name,key,design:meta[key]?.design ? WorldDesign.clean(meta[key].design) : null,items:[],theme:themeFor(key,meta[key]?.landscape)});
       worlds.get(key).items.push(b);
     }
     for(const w of worlds.values()){
@@ -79,7 +79,7 @@
   function banner(w,tag){
     const progress=w.owned.length ? Math.round(w.read/w.owned.length*100) : 0;
     const summary=w.owned.length ? `${w.read} von ${w.owned.length} gelesen` : "Auf der Wunschliste";
-    return `<${tag} class="atlas-scene" data-theme-id="${w.theme}" ${tag==="button"?`data-key="${esc(w.key)}"`:""}>
+    return `<${tag} class="atlas-scene" data-realm="${esc(w.key)}" data-theme-id="${w.theme}" ${tag==="button"?`data-key="${esc(w.key)}"`:""}>
       ${landscape(w.theme)}
       <span class="atlas-label">${w.active?"Wird gelesen":esc(w.author||"Buchreihe")}</span>
       <strong>${esc(w.name)}</strong>
@@ -93,6 +93,7 @@
       .sort((a,b)=>Number(!!b.active)-Number(!!a.active)||a.name.localeCompare(b.name,"de"));
     list.innerHTML=rows.map(w=>banner(w,"button")).join("")||
       `<p>${worlds.size?"Keine passende Welt gefunden.":"Trage bei einem Buch unter „Bearbeiten“ eine Reihe ein. Daraus entsteht hier automatisch deine erste Welt."}</p>`;
+    WorldDesign.decorate(list,worlds);
   }
   function bookRow(b){
     const art=b.cover?`<img src="${esc(b.cover)}" loading="lazy" alt="" onerror="this.remove()">`:"";
@@ -108,8 +109,8 @@
     const people=CharacterNetwork.backup().characters.filter(c=>seriesKey(c.series)===w.key);
     const counts=[Worldbuilding.countForSeries(w.name),people.length,WorldTimeline.countForSeries(w.name)];
     page.innerHTML=banner(w,"div")+`
-      <div class="atlas-tools"><label for="worldTheme">Landschaft</label>
-        <select id="worldTheme">${Object.entries(themes).map(([id,label])=>`<option value="${id}" ${id===w.theme?"selected":""}>${label}</option>`).join("")}</select>
+      <div class="atlas-tools"><button data-action="design">Welt gestalten</button>
+        <select id="worldTheme" aria-label="Landschaft">${Object.entries(themes).map(([id,label])=>`<option value="${id}" ${id===w.theme?"selected":""}>${label}</option>`).join("")}</select>
       </div>
       <div id="worldMessage" role="status"></div>
       ${w.active?`<button class="atlas-resume" data-action="resume">Weiterlesen · ${esc(w.active.title)}</button>`:""}
@@ -121,6 +122,9 @@
       ${!w.owned.length&&!people.length?"<p>Das Charakter-Netz wird mit dem ersten Band im Regal verfügbar.</p>":""}
       <div class="atlas-heading"><h3>Bände</h3>${w.owned.length?'<button data-action="manage">Reihe verwalten</button>':""}</div>
       <div class="atlas-books">${w.items.map(bookRow).join("")}</div>`;
+    WorldDesign.palette(page,w.design||{});
+    WorldDesign.decorate(page,worlds);
+    if(w.design?.background)$("worldTheme").hidden=true;
   }
   function show(key){
     const w=worlds.get(key);
@@ -174,6 +178,7 @@
     }
     w.theme=value;
     page.querySelector(".atlas-scene").outerHTML=banner(w,"div");
+    WorldDesign.decorate(page,worlds);
     markLibraryChanged();
   };
   page.onclick=e=>{
@@ -181,6 +186,7 @@
     if(!btn||!w)return;
     if(btn.hasAttribute("data-id")){openDetails(btn.dataset.id);return}
     switch(btn.dataset.action){
+      case "design": WorldDesign.edit(w,banner);break;
       case "resume": ReadingSessions.open(w.active.id);break;
       case "manage": openSeriesDetails(w.name);break;
       case "network": {

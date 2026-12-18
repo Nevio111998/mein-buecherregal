@@ -16,6 +16,23 @@
     const SHELF_DECOR_KEY = "my_bookshelf_shelf_decor_v1";
     let books = loadBooks();
     let readingJournal = loadReadingJournalV14();
+const DECOR_OPTIONS_V151 = [
+  {id:"",label:"Keine Deko"},
+  {id:"plant",label:"Mystische Pflanze"},
+  {id:"candle",label:"Messing-Kerze"},
+  {id:"sword",label:"Relikt-Schwert"},
+  {id:"shield",label:"Wappenschild"},
+  {id:"helmet",label:"Ritterhelm"},
+  {id:"vase",label:"Antike Vase"},
+  {id:"hourglass",label:"Sanduhr"},
+  {id:"owl",label:"Eulenfigur"},
+  {id:"crystal",label:"Arkaner Kristall"},
+  {id:"dragon",label:"Legendär · Drachenstatue"},
+  {id:"knight",label:"Legendär · Ritterwächter"},
+  {id:"torch",label:"Legendär · Runenfackel"},
+  {id:"crown",label:"Legendär · Königskrone"},
+  ...Atelier.rewards
+];
     let shelfDecor = loadShelfDecorV151();
     let currentStream = null;
     let scanTimer = null;
@@ -212,7 +229,7 @@
         }
 
         return `
-          <section class="shelf">
+          <section class="shelf" data-finish="${Atelier.finish(shelfTargetIdV151(groupBy,name))}">
             <div class="shelf-support left" aria-hidden="true"></div>
             <div class="shelf-support right" aria-hidden="true"></div>
             <div class="shelf-top-trim" aria-hidden="true"></div>
@@ -3170,7 +3187,7 @@
       const counts=collectionBooks(c).length;
       const missing=collectionMissing(c).length;
       const accentLabel=c.style==="walnut"?"Dunkles Holz":c.style==="midnight"?"Midnight":c.style==="emerald"?"Emerald":"Messing";
-      return `<section class="shelf collection-exhibit" data-collection-id="${esc(c.id)}" data-collection-style="${collectionStyle(c)}">
+      return `<section class="shelf collection-exhibit" data-finish="${Atelier.finish(collectionTargetIdV151(c.id))}" data-collection-id="${esc(c.id)}" data-collection-style="${collectionStyle(c)}">
         <div class="shelf-support left" aria-hidden="true"></div><div class="shelf-support right" aria-hidden="true"></div><div class="shelf-top-trim" aria-hidden="true"></div>
         ${renderShelfDecorV151(collectionTargetIdV151(c.id))}
         <div class="shelf-plaque"><div class="plaque-ornament left">◆</div><div class="plaque-content"><div class="plaque-title">${esc(c.title)}</div><div class="plaque-sub">${esc(c.description||`${counts} ${counts===1?"Buch":"Bücher"} · ${accentLabel}`)}</div></div><div class="plaque-ornament right">◆</div></div>
@@ -3398,22 +3415,7 @@
 /* =====================================================
    V15.6 — Epische Fantasy-Deko II
    ===================================================== */
-const DECOR_OPTIONS_V151 = [
-  {id:"",label:"Keine Deko"},
-  {id:"plant",label:"Mystische Pflanze"},
-  {id:"candle",label:"Messing-Kerze"},
-  {id:"sword",label:"Relikt-Schwert"},
-  {id:"shield",label:"Wappenschild"},
-  {id:"helmet",label:"Ritterhelm"},
-  {id:"vase",label:"Antike Vase"},
-  {id:"hourglass",label:"Sanduhr"},
-  {id:"owl",label:"Eulenfigur"},
-  {id:"crystal",label:"Arkaner Kristall"},
-  {id:"dragon",label:"Legendär · Drachenstatue"},
-  {id:"knight",label:"Legendär · Ritterwächter"},
-  {id:"torch",label:"Legendär · Runenfackel"},
-  {id:"crown",label:"Legendär · Königskrone"}
-];
+
 
 function decorIdsV151(){
   return new Set(DECOR_OPTIONS_V151.map(x=>x.id));
@@ -3430,10 +3432,11 @@ function normalizeShelfDecorV151(value){
     if(!target || !entry || typeof entry!=="object" || Array.isArray(entry)) return;
     const clean={
       left:allowed.has(String(entry.left||"")) ? String(entry.left||"") : "",
+      finish:Atelier.clean(entry.finish),
       center:"",
       right:allowed.has(String(entry.right||"")) ? String(entry.right||"") : ""
     };
-    if(clean.left || clean.right) targets[String(target)]=clean;
+    if(clean.left || clean.right || clean.finish) targets[String(target)]=clean;
   });
 
   return {targets};
@@ -3455,7 +3458,6 @@ function saveShelfDecorV151(){
 }
 
 function decorOptionByIdV151(id){ return DECOR_OPTIONS_V151.find(x=>x.id===id) || DECOR_OPTIONS_V151[0]; }
-function decorItemOptionsHtmlV151(selected=""){ return DECOR_OPTIONS_V151.map(o=>`<option value="${esc(o.id)}" ${selected===o.id?"selected":""}>${esc(o.label)}</option>`).join(""); }
 function shelfTargetIdV151(groupBy,name){ return `shelf:${groupBy}:${name}`; }
 function collectionTargetIdV151(id){ return `collection:${id}`; }
 function shelfTargetLabelV151(groupBy,name){ const labelMap={series:"Reihe",genre:"Genre",author:"Autor",status:"Status",none:"Regal"}; return `${labelMap[groupBy]||"Regal"} · ${name}`; }
@@ -3482,6 +3484,7 @@ function shelfDecorEntryV151(targetId){
 
 function decorSvgV153(id,mode="shelf"){
   const size = mode==="preview" ? "preview" : "shelf";
+  if(Atelier.art[id])return Atelier.svg(id,size);
   switch(id){
     case "plant": return `<svg class="shelf-decor-svg decor-svg-${size}" viewBox="0 0 80 92" aria-hidden="true"><ellipse cx="40" cy="82" rx="18" ry="4" fill="rgba(0,0,0,.28)"/><rect x="29" y="67" width="22" height="9" rx="2" fill="#6d4024"/><path d="M31 68h18l-2 8H33z" fill="#8c5b34"/><path d="M40 68c-4-10-5-21-2-32" stroke="#6ea65b" stroke-width="2.4" stroke-linecap="round"/><path d="M40 68c4-10 5-21 2-32" stroke="#4f8542" stroke-width="2.4" stroke-linecap="round"/><path d="M38 50c-12-3-16-14-10-21 8 1 14 7 16 17" fill="#609d4f"/><path d="M43 48c13-4 17-14 11-22-9 2-15 8-17 18" fill="#74b763"/><path d="M39 42c-8-8-7-18 1-24 6 7 7 15 2 24" fill="#88ca78"/><circle cx="57" cy="25" r="2" fill="#bde59f" opacity=".65"/></svg>`;
     case "candle": return `<svg class="shelf-decor-svg decor-svg-${size}" viewBox="0 0 80 92" aria-hidden="true"><ellipse cx="40" cy="82" rx="18" ry="4" fill="rgba(0,0,0,.28)"/><ellipse cx="40" cy="72" rx="15" ry="5" fill="#5b341e"/><path d="M32 71h16l-3 7H35z" fill="#8a5a35"/><rect x="37" y="43" width="6" height="28" rx="2" fill="#ece1c6"/><rect x="36" y="40" width="8" height="5" rx="2" fill="#f7efda"/><path class="decor-glow-amber" d="M40 36c8 0 14 5 14 13 0 1-28 1-28 0 0-8 6-13 14-13z" fill="rgba(255,188,95,.24)"/><path class="decor-flame" d="M40 24c4 5 6 9 6 13 0 4-3 8-6 8s-6-4-6-8c0-3 2-8 6-13z" fill="#ffcc6f"/><path class="decor-flame" d="M40 28c2 3 3 5 3 8 0 2-1 4-3 4s-3-2-3-4c0-2 1-5 3-8z" fill="#fff2b1"/></svg>`;
@@ -3508,61 +3511,9 @@ function decorExtraClassV156(id){
   return classes.join(" ");
 }
 
-function renderDecorPreviewV151(){
-  const slots=[["left",decorOptionByIdV151($("decorLeft").value)],["right",decorOptionByIdV151($("decorRight").value)]];
-  $("decorPreview").innerHTML=slots.map(([pos,item])=> item.id ? `<div class="decor-preview-item ${pos} ${esc(decorExtraClassV156(item.id))}"><span class="preview-art" title="${esc(item.label)}">${decorSvgV153(item.id,"preview")}</span></div>` : "").join("");
-}
-
-function syncDecorFormV151(){
-  const entry=shelfDecorEntryV151($("decorTargetSelect").value);
-  $("decorLeft").innerHTML=decorItemOptionsHtmlV151(entry.left);
-  $("decorRight").innerHTML=decorItemOptionsHtmlV151(entry.right);
-  $("decorStatus").textContent="";
-  renderDecorPreviewV151();
-}
-
-function renderDecorTargetsV151(preferred=""){
-  const targets=decorTargetsV151();
-  const select=$("decorTargetSelect");
-  select.replaceChildren(...targets.map(t=>new Option(t.label,t.id)));
-  if(!targets.length){
-    select.replaceChildren(new Option("Noch keine Regale vorhanden",""));
-    $("decorLeft").innerHTML=decorItemOptionsHtmlV151("");
-    $("decorRight").innerHTML=decorItemOptionsHtmlV151("");
-    renderDecorPreviewV151();
-    return;
-  }
-  select.value=targets.some(t=>t.id===preferred) ? preferred : targets[0].id;
-  syncDecorFormV151();
-}
-
 function openDecorDialog(targetId=""){
-  if(immersiveActive) exitLibraryMode();
-  renderDecorTargetsV151(targetId);
-  $("decorDialog").showModal();
-  $("decorTargetSelect").focus({preventScroll:true});
-}
-function closeDecorDialog(){ if($("decorDialog").open) $("decorDialog").close(); }
-
-function saveDecorSelectionV151(){
-  const target=$("decorTargetSelect").value;
-  if(!target){ $("decorStatus").textContent="Es ist noch kein Regal auswählbar."; return; }
-  const entry={left:$("decorLeft").value,center:"",right:$("decorRight").value};
-  shelfDecor=shelfDecor||{targets:{}}; shelfDecor.targets=shelfDecor.targets||{};
-  if(entry.left || entry.right) shelfDecor.targets[target]=entry; else delete shelfDecor.targets[target];
-  saveShelfDecorV151();
-  $("decorStatus").textContent="Fantasy-Deko gespeichert ✓";
-  if($("decorDialog").open) renderDecorTargetsV151(target);
-}
-
-function clearDecorSelectionV151(){
-  const target=$("decorTargetSelect").value;
-  if(!target) return;
-  shelfDecor=shelfDecor||{targets:{}};
-  delete (shelfDecor.targets||{})[target];
-  saveShelfDecorV151();
-  $("decorStatus").textContent="Dekoration entfernt.";
-  if($("decorDialog").open) renderDecorTargetsV151(target);
+  if(immersiveActive)exitLibraryMode();
+  Atelier.open(targetId);
 }
 
 function renderShelfDecorV151(targetId){
@@ -3573,15 +3524,6 @@ function renderShelfDecorV151(targetId){
 }
 
 $("decorBtn").addEventListener("click",()=>openDecorDialog());
-$("decorClose").addEventListener("click",closeDecorDialog);
-$("decorCancel").addEventListener("click",closeDecorDialog);
-$("decorDialog").addEventListener("cancel",e=>{e.preventDefault();closeDecorDialog()});
-$("decorTargetSelect").addEventListener("change",syncDecorFormV151);
-$("decorLeft").addEventListener("change",renderDecorPreviewV151);
-$("decorRight").addEventListener("change",renderDecorPreviewV151);
-$("decorClearBtn").addEventListener("click",clearDecorSelectionV151);
-$("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelectionV151(); });
-
     /* =====================================================
        V14 — Lesejournal & Jahresrückblick
        ===================================================== */

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="worlds.css?v=19.0" />
   <link rel="stylesheet" href="chronicle.css?v=19.0" />
   <link rel="stylesheet" href="trophies.css?v=20.0" />
+  <link rel="stylesheet" href="atelier.css?v=21.0" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -83,7 +84,7 @@
       <button id="quickScanBtn">Schnellscan</button>
       <h2>Verwalten</h2>
       <button id="appearanceBtn">Darstellung</button>
-      <button id="decorBtn">Regal-Deko</button>
+      <button id="decorBtn">Regal gestalten</button>
       <button id="moreExportBtn">Sicherheit &amp; Export</button>
       <button id="sourceBtn">Datenquelle</button>
     </nav>
@@ -728,49 +729,28 @@
 
 
 
-  <dialog id="decorDialog" class="decor-dialog" aria-labelledby="decorHeading">
-    <div class="modal-head decor-topbar">
-      <h2 id="decorHeading">✦ Regal-Deko</h2>
-      <button class="icon-btn" id="decorClose" type="button" aria-label="Dekoration schliessen">×</button>
-    </div>
-    <div class="modal-body">
-      <div class="decor-hero">
-        <div class="decor-kicker">INDIVIDUELLE REGAL-SZENE</div>
-        <h3>Dekoriere jedes Regal separat</h3>
-        <p>Wähle links und rechts epische Fantasy-Objekte. Legendäre Stücke erhalten sanfte Aura-, Feuer- und Gloweffekte, bleiben aber sauber am Regalrand ohne deine Bücher zu überdecken.</p>
+  <dialog id="decorDialog" aria-labelledby="decorHeading">
+    <form id="decorForm">
+      <header><h2 id="decorHeading">Regal gestalten</h2>
+        <button type="button" id="decorClose" aria-label="Abbrechen">×</button>
+      </header>
+      <select id="decorTargetSelect" aria-label="Regal auswählen"></select>
+      <div id="decorPreview" aria-label="Vorschau"></div>
+      <div id="studioScroll">
+        <h3>Ausführung</h3>
+        <div id="studioStyles"></div>
+        <h3>Schmuckstücke</h3>
+        <div id="studioSide">
+          <button type="button" data-side="left">Links</button>
+          <button type="button" data-side="right">Rechts</button>
+        </div>
+        <div id="studioItems"></div>
+        <button type="button" id="decorClearBtn">Regal zurücksetzen</button>
       </div>
-
-      <form id="decorForm" class="decor-form">
-        <div class="decor-form-grid">
-          <div class="field full">
-            <label for="decorTargetSelect">Regal auswählen</label>
-            <select id="decorTargetSelect"></select>
-          </div>
-          <div class="field">
-            <label for="decorLeft">Links</label>
-            <select id="decorLeft"></select>
-          </div>
-          <div class="field">
-            <label for="decorRight">Rechts</label>
-            <select id="decorRight"></select>
-          </div>
-        </div>
-
-        <div class="decor-preview-wrap">
-          <div class="decor-preview-label">Vorschau</div>
-          <div class="decor-preview" id="decorPreview"></div>
-        </div>
-
-        <div class="decor-form-actions">
-          <button class="btn danger" id="decorClearBtn" type="button">Deko entfernen</button>
-          <div>
-            <button class="btn secondary" id="decorCancel" type="button">Abbrechen</button>
-            <button class="btn primary" type="submit">Deko speichern</button>
-          </div>
-        </div>
-        <div id="decorStatus" class="decor-status" role="status"></div>
-      </form>
-    </div>
+      <div id="decorStatus" role="status"></div>
+      <footer><button type="button" id="decorCancel">Abbrechen</button>
+        <button id="studioSave" type="submit">Speichern</button></footer>
+    </form>
   </dialog>
 
   <dialog id="readingSessionsDialog" class="rs-dialog" aria-labelledby="rsHeading">
@@ -821,15 +801,16 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=20.0"></script>
-  <script src="library.js?v=19.0"></script>
+  <script src="backup.js?v=21.0"></script>
+  <script src="atelier.js?v=21.0"></script>
+  <script src="library.js?v=21.0"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
   <script src="reading-sessions.js?v=15.8"></script>
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
-  <script src="trophies.js?v=20.0"></script>
+  <script src="trophies.js?v=21.0"></script>
   <script src="chronicle.js?v=19.0"></script>
   <script src="navigation.js?v=17.1"></script>
   <dialog id="realmEditor" aria-labelledby="realmName">

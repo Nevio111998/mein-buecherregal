@@ -3653,7 +3653,7 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
 
     function journalBookCoverHtml(b,klass="journal-row-cover"){
       return b?.cover
-        ? `<img src="${esc(b.cover)}" alt="" onerror="this.outerHTML='<span class=&quot;${klass}&quot;>${esc((b.title||"Buch").slice(0,28))}</span>'">`
+        ? `<img loading="lazy" src="${esc(b.cover)}" alt="" onerror="this.hidden=true">`
         : `<span class="${klass}">${esc((b?.title||"Buch").slice(0,28))}</span>`;
     }
 
@@ -3694,8 +3694,9 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
     }
 
     function journalBookRows(){
+      const byId=new Map(books.map(b=>[String(b.id),b]));
       return Object.entries(readingJournal||{})
-        .map(([id,entry])=>({book:books.find(b=>String(b.id)===String(id)),entry,id}))
+        .map(([id,entry])=>({book:byId.get(id),entry,id}))
         .filter(x=>x.book&&journalHasContent(x.entry));
     }
 
@@ -3745,7 +3746,7 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
     }
 
     function renderJournalDashboard(){
-      const years=journalYears();
+      const years=Chronicle.years(journalYears());
       const select=$("journalYearSelect");
       const previous=select.value || String(years[0]);
       select.replaceChildren(...years.map(y=>new Option(String(y),String(y))));
@@ -3753,6 +3754,7 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
       const year=Number(select.value);
 
       const rows=finishedRowsForYear(year);
+      Chronicle.render(year,rows);
       const totalBooks=rows.length;
       const pages=rows.reduce((sum,x)=>sum+pagesForBook(x.book),0);
       const authors=new Set(rows.map(x=>x.book.author).filter(Boolean));
@@ -3766,32 +3768,39 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
       const avgRating=rated.length ? (rated.reduce((s,x)=>s+Number(x.book.rating||0),0)/rated.length).toFixed(1) : "–";
       const quotes=rows.filter(x=>x.entry.favoriteQuote).length;
 
-      $("journalYearTitle").textContent=`Jahresrückblick ${year}`;
+      $("journalYearTitle").textContent=`${year}`;
+      const knownPages=rows.filter(r=>pagesForBook(r.book)).length;
       $("journalYearSubtitle").textContent=totalBooks
-        ? `${totalBooks} abgeschlossene Bücher · ${pages||"unbekannte"} Seiten · ${authors.size} Autor${authors.size===1?"":"en"}`
+        ? `${totalBooks===1?"1 abgeschlossenes Buch":totalBooks+" abgeschlossene Bücher"}${pages?" · "+(knownPages<totalBooks?"mind. ":"")+pages+" Seiten":""}${authors.size?" · "+authors.size+(authors.size===1?" Autor":" Autoren"):""}`
         : "Noch keine Bücher mit Abschlussdatum in diesem Jahr.";
 
       $("journalStats").innerHTML=[
         ["Bücher gelesen",totalBooks,"mit Abschlussdatum"],
-        ["Seiten",pages||"–",pages?"aus gepflegten Seitenzahlen":"Seitenzahlen fehlen teilweise"],
+        ["Buchseiten",pages||"–","bekannter Umfang der Abschlüsse"],
         ["Autoren",authors.size,"einzigartige Autoren"],
         ["Ø Bewertung",avgRating,rated.length?`${rated.length} bewertete Bücher`:"noch keine Ratings"],
         ["Top-Genre",topGenre,topGenre==="–"?"noch offen":"meistgelesenes Genre"],
-        ["Zitate",quotes,"gespeicherte Lieblingszitate"],
-        ["Sammlungen",collections.length,"Ausstellungsregale"],
-        ["Journal",Object.keys(readingJournal||{}).length,"Einträge insgesamt"]
+        ["Zitate",quotes,"gespeicherte Lieblingszitate"]
       ].map(([k,v,s])=>`<div class="journal-stat-card"><span>${esc(k)}</span><strong>${esc(v)}</strong><small>${esc(s)}</small></div>`).join("");
 
       const months=Array.from({length:12},()=>0);
       rows.forEach(x=>{months[Math.max(0,Math.min(11,Number(x.entry.finishedAt.slice(5,7))-1))]++});
       const max=Math.max(1,...months);
       const labels=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
-      $("journalMonths").innerHTML=months.map((n,i)=>`<div class="journal-month"><div class="journal-month-bar" style="height:${Math.max(6,Math.round((n/max)*72))}px;opacity:${n?1:.24}"></div><strong>${n}</strong><span>${labels[i]}</span></div>`).join("");
+      $("journalMonths").innerHTML=months.map((n,i)=>`<button type="button" data-month="${i}" class="journal-month"><div class="journal-month-bar" style="height:${Math.max(6,Math.round((n/max)*72))}px;opacity:${n?1:.24}"></div><strong>${n}</strong><span>${labels[i]}</span></button>`).join("");
 
+      if(!$("yearReview").hidden)renderJournalBooks(year,rows);
+      if(!$("yearEntries").hidden)renderJournalEntries();
+    }
+
+    function renderJournalBooks(year,rows=finishedRowsForYear(year)){
       $("journalYearBooks").innerHTML=rows.length
         ? rows.slice().reverse().map(r=>journalBookRow(r)).join("")
         : `<div class="journal-empty">Noch kein Abschlussdatum für ${year}. Öffne ein Buch und trage im Journal „Beendet am“ ein.</div>`;
 
+    }
+
+    function renderJournalEntries(){
       const all=journalBookRows().sort((a,b)=>String(b.entry.updatedAt||"").localeCompare(String(a.entry.updatedAt||"")));
       $("journalEntries").innerHTML=all.length
         ? all.map(r=>journalBookRow(r)).join("")
@@ -3799,7 +3808,7 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
 
       const missing=sortBooksSmart(books.filter(b=>b.status==="read" && !journalEntry(b.id)?.finishedAt));
       $("journalMissingDates").innerHTML=missing.length
-        ? missing.slice(0,12).map(b=>journalBookRow({book:b,entry:journalEntry(b.id)||{},id:b.id},`<div class="journal-row-review">Dieses Buch ist als gelesen markiert, hat aber noch kein Abschlussdatum.</div>`)).join("")
+        ? missing.map(b=>journalBookRow({book:b,entry:journalEntry(b.id)||{},id:b.id},`<div class="journal-row-review">Dieses Buch ist als gelesen markiert, hat aber noch kein Abschlussdatum.</div>`)).join("")
         : `<div class="journal-empty">Sauber: Alle als gelesen markierten Bücher haben ein Abschlussdatum oder es gibt keine offenen Fälle.</div>`;
     }
 
@@ -3807,7 +3816,8 @@ $("decorForm").addEventListener("submit",e=>{ e.preventDefault(); saveDecorSelec
       if(immersiveActive) exitLibraryMode();
       renderJournalDashboard();
       $("journalDialog").showModal();
-      $("journalYearSelect").focus({preventScroll:true});
+      $("journalDialog").scrollTop=0;
+      $("journalClose").focus({preventScroll:true});
     }
 
     function closeJournalDashboard(){

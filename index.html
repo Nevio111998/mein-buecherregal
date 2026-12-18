@@ -16,7 +16,8 @@
   <title>Mein Bücherregal</title>
   <link rel="stylesheet" href="library.css?v=17.2.2" />
   <link rel="stylesheet" href="navigation.css?v=17.1.1" />
-  <link rel="stylesheet" href="worlds.css?v=18.2" />
+  <link rel="stylesheet" href="worlds.css?v=19.0" />
+  <link rel="stylesheet" href="chronicle.css?v=19.0" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -67,7 +68,7 @@
       </svg><button id="closeRail" aria-label="Menü schliessen">×</button></div>
       <h2>Lesen</h2>
       <button id="readingSessionsBtn">Lese-Session</button>
-      <button id="journalBtn">Lesejournal</button>
+      <button id="journalBtn">Lesejournal & Chronik</button>
       <button id="randomBtn">Nächstes Buch</button>
       <h2>Welten</h2>
       <button id="worldsBtn">Meine Welten</button>
@@ -564,26 +565,46 @@
 
   <dialog id="journalDialog" class="journal-dialog" aria-labelledby="journalHeading">
     <div class="modal-head journal-topbar">
-      <h2 id="journalHeading">📖 Lesejournal & Jahresrückblick</h2>
+      <h2 id="journalHeading">Lesejournal</h2>
+      <select id="journalYearSelect" aria-label="Lesejahr"></select>
       <button class="icon-btn" id="journalClose" type="button" aria-label="Journal schliessen">×</button>
     </div>
+    <nav id="yearNav" aria-label="Lesejournal">
+      <button aria-pressed="true" data-panel="yearCalendar">Chronik</button>
+      <button aria-pressed="false" data-panel="yearReview">Rückblick</button>
+      <button aria-pressed="false" data-panel="yearEntries">Einträge</button>
+    </nav>
     <div class="modal-body">
-      <div class="journal-hero">
-        <div>
+      <section id="yearCalendar">
+        <div class="year-month">
+          <button id="yearPrev" aria-label="Vorheriger Monat">‹</button>
+          <select id="yearMonth" aria-label="Monat"></select>
+          <button id="yearNext" aria-label="Nächster Monat">›</button>
+        </div>
+        <div id="yearTotals"></div>
+        <div id="yearGrid"></div>
+        <div class="year-key"><i></i>bis 15 min<i></i>bis 45 min<i></i>mehr <b>◆</b> beendet</div>
+        <div id="yearDay" aria-live="polite"></div>
+        <button class="btn secondary" id="journalSessionsBtn">Lese-Session erfassen</button>
+        <button id="yearMissing" hidden></button>
+        <div id="monthBooks"></div>
+        <p class="year-note">Jede gespeicherte Session zählt am Tag ihres Endes. Die Raute zeigt ein Abschlussdatum im Journal.</p>
+      </section>
+      <section id="yearReview" hidden>
+        <div class="year-story">
+          <div id="yearCovers" aria-hidden="true"></div>
           <div class="journal-kicker">DEIN LESEJAHR</div>
-          <h3 id="journalYearTitle">Jahresrückblick</h3>
-          <p id="journalYearSubtitle">Tracke Abschlussdaten, Rezensionen, Zitate und persönliche Eindrücke.</p>
+          <h3 id="journalYearTitle"></h3>
+          <p id="journalYearSubtitle"></p>
+          <div id="yearHighlight"></div>
         </div>
-        <div class="journal-year-picker">
-          <label for="journalYearSelect">Jahr</label>
-          <select id="journalYearSelect"></select>
-        </div>
-      </div>
-
+        <button id="yearPeak" hidden></button>
+        <h3>Deine Rekorde</h3>
+        <div id="yearRecords"></div>
+        <h3>Abschlüsse nach Monat</h3>
+        <div id="journalMonths" class="journal-months"></div>
+        <h3>In Zahlen</h3>
       <div id="journalStats" class="journal-stats"></div>
-        <div class="reading-session-journal-link"><button type="button" class="btn secondary" id="journalSessionsBtn">⏱ Lesezeit & Sessions ansehen</button></div>
-      <div id="journalMonths" class="journal-months"></div>
-
       <div class="journal-section">
         <div class="journal-section-head">
           <div>
@@ -594,6 +615,8 @@
         <div id="journalYearBooks" class="journal-book-list"></div>
       </div>
 
+      </section>
+      <section id="yearEntries" hidden>
       <div class="journal-section">
         <div class="journal-section-head">
           <div>
@@ -613,6 +636,7 @@
         </div>
         <div id="journalMissingDates" class="journal-missing-list"></div>
       </div>
+      </section>
     </div>
   </dialog>
 
@@ -780,14 +804,15 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=18.2"></script>
-  <script src="library.js?v=18.2"></script>
+  <script src="backup.js?v=19.0"></script>
+  <script src="library.js?v=19.0"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
   <script src="reading-sessions.js?v=15.8"></script>
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
+  <script src="chronicle.js?v=19.0"></script>
   <script src="navigation.js?v=17.1"></script>
   <dialog id="realmEditor" aria-labelledby="realmName">
     <header><h2 id="realmName">Welt gestalten</h2><button id="realmCancel" type="button">Abbrechen</button></header>
@@ -829,7 +854,7 @@
     <div id="realmError" role="status"></div>
     <footer><button id="realmReset" type="button">Zurücksetzen</button><button id="realmSave" type="button">Speichern</button></footer>
   </dialog>
-  <script src="world-design.js?v=18.2"></script>
-  <script src="worlds.js?v=18.2"></script>
+  <script src="world-design.js?v=19.0"></script>
+  <script src="worlds.js?v=19.0"></script>
 </body>
 </html>

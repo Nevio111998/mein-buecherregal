@@ -1,4 +1,4 @@
-const APP_VERSION = "18.2";
+const APP_VERSION = "19.0";
 document.querySelectorAll("[data-app-version]").forEach(el => {
   el.textContent = "V" + APP_VERSION;
 });

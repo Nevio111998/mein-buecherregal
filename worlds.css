@@ -124,3 +124,45 @@
  #realmPreview{max-height:100%;align-self:center}
  #realmEditor :is(header,footer){padding-block:3px}
 }
+
+/* Atmosphere stays behind the lettering and never intercepts touch events. */
+.realm-weather{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.realm-weather select{display:block;margin-top:5px;width:100%;height:44px;font-size:16px;padding:0 5px;background:var(--panel2);color:var(--text);border:1px solid #ffffff30;border-radius:9px}
+.realm-weather label{min-width:0}
+.realm-weather output{color:var(--gold);font-size:12px}
+.realm-weather label:has(:disabled){opacity:.6}
+#realmEditor .realm-weather input{height:44px;margin-top:5px}
+.realm-still{display:none}
+.realm-air{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.realm-air i{position:absolute;top:0;width:4px;height:100%;animation:air-fall linear infinite}
+.realm-air i::before{display:block;content:"";width:4px;height:4px;border-radius:50%;transform:scale(var(--size));background:#fff;box-shadow:0 0 5px #dbedff}
+.realm-air.embers i{animation-name:air-rise}
+.embers i::before{width:3px;height:5px;background:#ffdf84;box-shadow:0 0 4px 1px #ff6400,0 0 10px #e93200}
+.embers i:nth-child(odd)::before{background:#ff883a}
+.realm-air.magic i{animation-name:air-glow}
+.magic i::before{width:10px;height:12px;background:#fff7cf;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.magic i:nth-child(even)::before{background:#b5edff}
+.realm-air.leaves i{animation-name:air-leaf}
+.leaves i::before{width:8px;height:13px;border-radius:100% 0;background:linear-gradient(45deg,#ae4717 48%,#ffc153 50%,#e47b21 57%);box-shadow:none}
+.leaves i:nth-child(odd)::before{background:linear-gradient(45deg,#c9771a,#ffdc6d)}
+.realm-air:is(.rain,.storm) i{animation-name:air-rain}
+.realm-air:is(.rain,.storm) i::before{width:1px;height:26px;background:linear-gradient(transparent,#d1e8ff);box-shadow:none;transform:rotate(13deg) scale(var(--size))}
+.realm-air.storm svg{position:absolute;right:5%;top:0;height:78%;fill:#e2efff;filter:drop-shadow(0 0 5px #a0caff);animation:air-bolt 9s ease-in-out infinite}
+.realm-air.fog i{width:115%;height:55%;top:24%;background:radial-gradient(ellipse,#d5e7f599,transparent 69%);animation:air-mist ease-in-out infinite alternate}
+.realm-air.fog i:nth-child(2){top:42%}
+.realm-air.fog i:nth-child(3){top:6%}
+.realm-air.fog i::before{display:none}
+.realm-air:not(.moving) > *,.realm-air.hidden-air > *{animation-play-state:paused!important}
+@keyframes air-fall{0%{transform:translate(-6px,-5%)}50%{transform:translate(12px,50%)}100%{transform:translate(-6px,102%)}}
+@keyframes air-rise{0%{transform:translate(-10px,102%);opacity:0}18%,60%{opacity:1}50%{transform:translate(9px,51%)}100%{transform:translate(24px,-4%);opacity:0}}
+@keyframes air-glow{0%,100%{opacity:0;transform:translateY(87%) scale(.55)}48%{opacity:1;transform:translateY(47%)}90%{opacity:0;transform:translateY(8%) scale(.5)}}
+@keyframes air-leaf{0%{transform:translate(0,-10%) rotate(0);transform-origin:top}50%{transform:translate(25px,50%) rotate(160deg);transform-origin:top}100%{transform:translate(-6px,105%) rotate(320deg);transform-origin:top}}
+@keyframes air-rain{from{transform:translate(25px,-18%)}to{transform:translate(-25px,102%)}}
+@keyframes air-mist{from{transform:translate(-85%,-12%)}to{transform:translate(-12%,15%)}}
+@keyframes air-bolt{0%,14%,100%{opacity:0}4%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){
+ .realm-still{display:block;color:var(--muted);margin-top:8px}
+ .realm-air > *{animation:none!important}
+ .realm-air:not(.fog) i{top:var(--still)}
+ .realm-air.fog i{transform:translateX(-48%)}
+}

@@ -16,7 +16,7 @@
   <title>Mein Bücherregal</title>
   <link rel="stylesheet" href="library.css?v=17.2.2" />
   <link rel="stylesheet" href="navigation.css?v=17.1.1" />
-  <link rel="stylesheet" href="worlds.css?v=18.1" />
+  <link rel="stylesheet" href="worlds.css?v=18.2" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -780,8 +780,8 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=18.1"></script>
-  <script src="library.js?v=18.1"></script>
+  <script src="backup.js?v=18.2"></script>
+  <script src="library.js?v=18.2"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
   <script src="character-network.js?v=15.9.3"></script>
@@ -799,6 +799,19 @@
         <div><label>Wappen<input aria-label="Wappen" type="file" accept="image/*" data-slot="crest"></label>
         <button id="remove-crest" type="button" data-remove="crest" hidden>Entfernen</button></div>
       </div>
+      <h3>Atmosphäre</h3>
+      <div class="realm-weather">
+        <label>Effekt<select data-field="effect">
+          <option value="none">Aus</option><option value="embers">Glut</option>
+          <option value="fog">Nebel</option><option value="storm">Gewitter</option>
+          <option value="snow">Schnee</option><option value="leaves">Herbstlaub</option>
+          <option value="magic">Sternenstaub</option><option value="rain">Regen</option>
+        </select></label>
+        <label>Intensität <output id="realmLevel"></output>
+          <input type="range" min="0" max="100" step="5" data-field="strength">
+        </label>
+      </div>
+      <small class="realm-still">«Bewegung reduzieren» ist aktiv. Die Effekte bleiben unbewegt.</small>
       <h3>Bildausschnitt</h3>
       <div class="realm-ranges">
         <label>Zoom<input type="range" data-field="zoom" min="100" max="250"></label>
@@ -816,7 +829,7 @@
     <div id="realmError" role="status"></div>
     <footer><button id="realmReset" type="button">Zurücksetzen</button><button id="realmSave" type="button">Speichern</button></footer>
   </dialog>
-  <script src="world-design.js?v=18.1"></script>
-  <script src="worlds.js?v=18.1"></script>
+  <script src="world-design.js?v=18.2"></script>
+  <script src="worlds.js?v=18.2"></script>
 </body>
 </html>

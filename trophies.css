@@ -1,0 +1,44 @@
+#vault,#vaultDetail{
+ --metal:#edd19a;width:min(810px,calc(100% - 16px));color:#f9edda;
+ background:radial-gradient(ellipse at top,#284838,#111d1a 55%,#101615);
+ border:1px solid #dfbd7744;overflow-wrap:anywhere;overscroll-behavior:contain
+}
+#vault[open]{height:min(910px,94dvh);display:flex;flex-direction:column;overflow:hidden}
+#vault header{display:flex;align-items:center;justify-content:space-between;padding:7px 10px 7px 16px;background:#112018ad;border-bottom:1px solid #f4e5ac26}
+#vault h2,#vaultDetail h2,#vaultProfile h3{font:normal clamp(21px,5vw,27px) Georgia,serif;margin:0;color:#ffe4b0}
+#vault button,#vaultDetail button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+#vault button:active,#vaultDetail button:active{opacity:.72}
+#vault #vaultClose,#vaultDetail #awardClose{border-radius:50%;background:#ffffff0b;min-width:44px;font-size:23px}
+.vault-body{overflow:auto;overscroll-behavior:contain;padding:12px;flex:1}
+#vaultProfile{display:flex;align-items:center;gap:12px;padding:17px 12px;border:1px solid #eabe676e;border-radius:17px;background:repeating-radial-gradient(circle at 7% 50%,transparent 0 21px,#d9b15d11 22px,transparent 23px 36px),linear-gradient(115deg,#644527,#322218 55%,#261c19);box-shadow:inset 0 0 18px #0d090744}
+#vaultProfile div{flex:1;min-width:0}
+#vaultProfile h3{margin:5px 0 10px}
+#vaultProfile span,#vaultList span{font:12px system-ui;color:#dfd6c6}
+#vault small,#vaultDetail small{display:block;color:var(--metal);letter-spacing:.12em;text-transform:uppercase;font:600 10px system-ui}
+.sigil{width:68px;color:var(--metal);filter:drop-shadow(0 3px 5px #090b0a80)}
+#vaultProfile .sigil{width:clamp(56px,18vw,85px)}
+.award-bar{display:block;width:100%;height:5px;border-radius:6px;background:#ffffff19;overflow:hidden;margin:5px 0}
+.award-bar i{height:100%;display:block;background:var(--metal);border-radius:inherit}
+#vaultFilters{display:flex;padding:4px;background:#090f0e88;border-radius:14px;margin:12px 0}
+#vaultFilters button{flex:1;font-size:14px;border-radius:11px}
+#vaultFilters [aria-pressed=true]{background:#dfbb7b;color:#251b0c;font-weight:650}
+#vaultList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(142px,46%),1fr));gap:9px}
+#vaultList>p,#vaultList button:only-child{grid-column:1/-1}
+#vaultList button{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#ffffff09,#ffffff03);border:1px solid #ffffff18;padding:13px 7px;border-radius:16px;gap:4px;min-width:0}
+#vaultList .won{border-color:color-mix(in srgb,var(--metal) 36%,transparent);background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--metal) 18%,transparent),transparent 55%),#ffffff05}
+#vaultList .won span{color:var(--metal)}
+#vaultList .locked .sigil{opacity:.48;filter:grayscale(.8)}
+#vaultList strong{font:18px/1.1 Georgia,serif;margin:2px 0 auto;padding-bottom:5px;max-width:100%;hyphens:auto}
+#vaultList .award-bar{width:85%;height:4px;margin:0 0 3px}
+#vault [data-tier="0"],#vaultDetail[data-tier="0"]{--metal:#c3d7cb}
+#vault [data-tier="1"],#vaultDetail[data-tier="1"]{--metal:#8fceff}
+#vault [data-tier="2"],#vaultDetail[data-tier="2"]{--metal:#d4a5ff}
+#vault [data-tier="3"],#vaultDetail[data-tier="3"]{--metal:#ffca63}
+#vault details{font-size:14px;line-height:1.55;color:#c0cec6;padding:10px 4px}
+#vault summary{padding:13px 0;cursor:pointer;color:#f2d49f}
+#vaultDetail{width:min(375px,calc(100% - 26px));padding:26px 20px;text-align:center;border-color:var(--metal)}
+#vaultDetail .sigil{width:min(125px,25dvh);display:block;margin:0 auto 18px}
+#vaultDetail h2{margin-top:9px;font-size:27px}
+#vaultDetail #awardClose{position:absolute;right:10px;top:10px}
+#vaultDetail #wearTitle{width:100%;background:var(--metal);border-radius:12px;color:#151312;font-weight:bold}
+@media(max-width:355px){.vault-body{padding:8px}#vaultProfile{gap:8px;padding:14px 8px}#vaultList strong{font-size:16px}}

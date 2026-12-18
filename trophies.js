@@ -16,7 +16,7 @@
     return '<svg class="sigil" viewBox="0 0 72 78" aria-hidden="true"><path fill="currentColor" opacity=".62" d="M18 44L11 77L26 69L33 77L36 48L39 77L46 69L61 77L54 44Z"/><path fill="#14221e" stroke="currentColor" stroke-width="2" d="M36 2L54 7L67 20V48L54 61L36 66L18 61L5 48V20L18 7Z"/><circle cx="36" cy="34" r="27" stroke="currentColor" fill="none" stroke-dasharray="2 3"/><path transform="translate(12 10)" d="'+symbols[icon]+'" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'+
       Array.from({length:tier+1},(_,i)=>'<path fill="currentColor" d="M'+(36+7*i-tier*3.5)+' 59l3 3-3 3-3-3Z"/>').join("")+'</svg>';
   }
-  function calculate(){
+  function calculate(sessions=ReadingSessions.memorySnapshot().entries){
     const owned=books.filter(b=>b.status!=="wishlist");
     const read=owned.filter(b=>b.status==="read"||journalEntry(b.id)?.finishedAt);
     const counts=new Map();
@@ -27,7 +27,6 @@
       counts.set(key,(counts.get(key)||0)+1);
       maxSeries=Math.max(maxSeries,counts.get(key));
     }
-    const sessions=ReadingSessions.memorySnapshot().entries;
     const days=new Set();
     let time=0,marathon=0,night=0;
     for(const s of sessions){
@@ -77,13 +76,18 @@
   const num=n=>n.toLocaleString("de-CH");
   const secret=a=>a.hint&&!a.won;
   const bar=percent=>'<span class="award-bar"><i style="width:'+percent+'%"></i></span>';
-  function profile(){
-    const unlocked=list.filter(a=>a.won);
+  function summary(all){
+    const unlocked=all.filter(a=>a.won);
     const xp=unlocked.reduce((sum,a)=>sum+points[a.tier],0);
     const title=unlocked.find(a=>a.id===localStorage.getItem(READER_TITLE_KEY));
+    return {unlocked,xp,title,level:1+Math.floor(xp/100)};
+  }
+  window.readerSummary=sessions=>summary(calculate(sessions));
+  function profile(){
+    const {unlocked,xp,title,level}=summary(list);
     const done=unlocked.length===list.length;
     $("vaultProfile").innerHTML=medal(title?.icon||"crown",title?.tier??0)+
-      '<div><small>LEVEL '+(1+Math.floor(xp/100))+'  ·  '+num(xp)+' EP</small><h3>'+(title?.name||"Leser")+'</h3>'+
+      '<div><small>LEVEL '+level+'  ·  '+num(xp)+' EP</small><h3>'+(title?.name||"Leser")+'</h3>'+
       bar(done?100:xp%100)+'<span>'+unlocked.length+' / '+list.length+' erreicht'+(done?' · Vollständig':' · '+(100-xp%100)+' EP bis Level '+(2+Math.floor(xp/100)))+'</span></div>';
   }
   function show(){

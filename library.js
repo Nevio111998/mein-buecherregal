@@ -150,7 +150,7 @@ const DECOR_OPTIONS_V151 = [
         const hay = [b.title,b.author,b.series,b.genre,b.isbn].join(" ").toLowerCase();
         const filterOk =
           f==="all" ||
-          (f==="favorites" ? !!b.favorite : b.status===f);
+          (f==="owned" ? b.status!=="wishlist" : f==="favorites" ? !!b.favorite : b.status===f);
         return (!q || hay.includes(q)) && filterOk;
       }));
 
@@ -3142,6 +3142,7 @@ const DECOR_OPTIONS_V151 = [
       collectionManagerFocus=null;
     }
     function showCollection(id="all"){
+      window.Home?.leave();
       if($("collectionsDialog").open) $("collectionsDialog").close();
       if($("collectionEditorDialog").open) $("collectionEditorDialog").close();
       if($("addToCollectionDialog").open) $("addToCollectionDialog").close();
@@ -3200,7 +3201,7 @@ const DECOR_OPTIONS_V151 = [
       const items=activeCollectionId==="all"?collections:collections.filter(c=>c.id===activeCollectionId);
       const matches=b=>{
         const hay=[b.title,b.author,b.series,b.genre,b.isbn].join(" ").toLowerCase();
-        return (!q||hay.includes(q))&&(f==="all"||(f==="favorites"?!!b.favorite:b.status===f));
+        return (!q||hay.includes(q))&&(f==="all"||(f==="owned"?b.status!=="wishlist":f==="favorites"?!!b.favorite:b.status===f));
       };
       $("library").innerHTML=items.length
         ? items.map(c=>collectionShelf(c,collectionBooks(c).filter(matches),viewMode)).join("")

@@ -1,11 +1,14 @@
 // Keep large image data out of the book store. Only immutable image keys live in seriesMeta.
 window.WorldDesign=(()=>{
+  const effects={embers:[16,5],fog:[3,17],storm:[16,.95],snow:[20,7],leaves:[9,8],magic:[14,6],rain:[22,.9]};
   const slots=["background","crest"];
   const color=v=>/^#[a-f0-9]{6}$/i.test(v)?v:"";
   const range=(value,min,max,fallback)=>Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback;
   function clean(raw){
     const d=raw||{};
-    const result={main:color(d.main),accent:color(d.accent),motto:String(d.motto||"").slice(0,100),
+    const result={
+      effect:typeof d.effect==="string"&&Object.hasOwn(effects,d.effect)?d.effect:"none",
+      strength:range(d.strength,0,100,60),main:color(d.main),accent:color(d.accent),motto:String(d.motto||"").slice(0,100),
       x:range(d.x,0,100,50),y:range(d.y,0,100,50),zoom:range(d.zoom,100,250,100),light:range(d.light,20,150,95)};
     for(const slot of slots) if(/^[a-f0-9]{64}$/.test(d[slot])) result[slot]=d[slot];
     return result;
@@ -118,6 +121,50 @@ window.WorldDesign=(()=>{
     art.style.transform="scale("+d.zoom/100+")";
     art.style.filter="brightness("+d.light+"%)";
   }
+  // Animate only the visible banner. The gallery may contain hundreds of worlds.
+  const visible=new WeakSet();
+  function syncMotion(){
+    const modal=document.querySelector("dialog[open]:not(#worlds):not(#realmEditor)");
+    for(const layer of document.querySelectorAll(".realm-air")){
+      const active=editor.open?editor:$("worlds");
+      layer.classList.toggle("moving",!document.hidden&&!modal&&active.open&&
+        active.contains(layer)&&visible.has(layer));
+    }
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(isIntersecting)visible.add(target);
+      else visible.delete(target);
+    }
+    syncMotion();
+  });
+  const dialogs=new MutationObserver(syncMotion);
+  dialogs.observe(document.body,{attributes:true,subtree:true,attributeFilter:["open"]});
+  document.addEventListener("visibilitychange",syncMotion);
+  function atmosphere(el,d){
+    if(!el.closest("#worldPage,#realmPreview")||d.effect==="none")return;
+    const layer=document.createElement("span");
+    layer.className="realm-air "+d.effect;
+    layer.setAttribute("aria-hidden","true");
+    layer.style.opacity=d.strength/100;
+    layer.classList.toggle("hidden-air",!d.strength);
+    const [count,seconds]=effects[d.effect];
+    for(let i=0;i<count;i++){
+      const mote=document.createElement("i");
+      const duration=seconds*(.8+(i*17%11)/23);
+      mote.style.left=(i*61.8+7)%100+"%";
+      mote.style.setProperty("--still",(i*37+13)%94+"%");
+      mote.style.animationDuration=duration+"s";
+      mote.style.animationDelay=-duration*((i*37+13)%100)/100+"s";
+      mote.style.setProperty("--size",(.55+(i*7%9)/12).toFixed(2));
+      layer.append(mote);
+    }
+    if(d.effect==="storm"){
+      layer.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 120 150" aria-hidden="true"><path d="M76 -2L51 38 62 36 35 80 48 76 14 144 58 68 44 72 71 30 60 32Z M54 52L78 69 74 70 99 106 71 71 75 69Z"/></svg>');
+    }
+    el.append(layer);
+    observer.observe(layer);
+  }
   function paint(el,d,images){
     palette(el,d);
     for(const slot of slots){
@@ -136,6 +183,7 @@ window.WorldDesign=(()=>{
       el.querySelector("strong").after(motto);
     }
     position(el,d);
+    atmosphere(el,d);
   }
   async function decorate(root,worlds){
     const cards=[...root.querySelectorAll(".atlas-scene")];
@@ -151,9 +199,15 @@ window.WorldDesign=(()=>{
   }
   const editor=$("realmEditor");
   let state=null;
+  function level(d){
+    const off=d.effect==="none";
+    editor.querySelector('[data-field="strength"]').disabled=off;
+    $("realmLevel").textContent=off?"":d.strength+" %";
+  }
   function preview(){
     const {world,draft,images,banner}=state;
     const root=$("realmPreview");
+    level(draft);
     root.innerHTML=banner(world,"div");
     paint(root.firstElementChild,draft,images);
     for(const slot of slots)$("remove-"+slot).hidden=!draft[slot];
@@ -195,7 +249,12 @@ window.WorldDesign=(()=>{
     const d=state.draft;
     d[field]=e.target.type==="range"?e.target.valueAsNumber:e.target.value;
     const scene=$("realmPreview").firstElementChild;
-    if(field==="motto")preview();
+    if(field==="strength"){
+      level(d);
+      const air=scene.querySelector(".realm-air");
+      if(air){air.style.opacity=d.strength/100;air.classList.toggle("hidden-air",!d.strength)}
+    }
+    else if(field==="motto"||field==="effect")preview();
     else if(e.target.type==="range")position(scene,d);
     else palette(scene,d);
   };

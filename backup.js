@@ -1,4 +1,4 @@
-const APP_VERSION = "20.0";
+const APP_VERSION = "21.0";
 const READER_TITLE_KEY="my_bookshelf_reader_title_v1";
 document.querySelectorAll("[data-app-version]").forEach(el => {
   el.textContent = "V" + APP_VERSION;

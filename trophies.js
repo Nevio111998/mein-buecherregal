@@ -72,6 +72,7 @@
     group("giant","tower","gelesene Bücher mit je mindestens 1’000 Seiten",[[3,3,"Titanenbezwinger"]],"Drei gewaltige Bände warten auf dich.");
     return list;
   }
+  window.readerAwards=calculate;
   let list=[],filter="all",current;
   const num=n=>n.toLocaleString("de-CH");
   const secret=a=>a.hint&&!a.won;
@@ -104,6 +105,12 @@
       '<small>'+tiers[a.tier]+' · '+points[a.tier]+' EP</small><h2 id="awardName">'+(hidden?"Geheimer Erfolg":a.name)+'</h2><p>'+
       (hidden?a.hint:num(a.goal)+' '+a.unit+'</p>'+bar(Math.min(100,a.value/a.goal*100))+'<p>'+(a.won?"✓ Erreicht":"Fortschritt")+' · '+num(a.value)+' / '+num(a.goal))+'</p>'+
       (a.won?'<button id="wearTitle">'+(active?"Titel ablegen":"Als Titel tragen")+'</button>':'');
+    const reward=Atelier.rewards.find(r=>r.award===a.id);
+    if(reward){
+      const text=document.createElement("p");
+      text.textContent=(a.won?"Für dein Regal freigeschaltet · ":"Regal-Belohnung · ")+reward.label;
+      detail.append(text);
+    }
     detail.showModal();
   }
   $("trophyBtn").onclick=()=>{

@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="navigation.css?v=17.1.1" />
   <link rel="stylesheet" href="worlds.css?v=19.0" />
   <link rel="stylesheet" href="chronicle.css?v=19.0" />
+  <link rel="stylesheet" href="trophies.css?v=20.0" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -69,6 +70,7 @@
       <h2>Lesen</h2>
       <button id="readingSessionsBtn">Lese-Session</button>
       <button id="journalBtn">Lesejournal & Chronik</button>
+      <button id="trophyBtn">Trophäenkammer</button>
       <button id="randomBtn">Nächstes Buch</button>
       <h2>Welten</h2>
       <button id="worldsBtn">Meine Welten</button>
@@ -563,6 +565,21 @@
   </dialog>
 
 
+  <dialog id="vault" aria-labelledby="vaultName">
+    <header><h2 id="vaultName">Trophäenkammer</h2><button id="vaultClose" aria-label="Trophäenkammer schliessen">×</button></header>
+    <div class="vault-body">
+      <section id="vaultProfile" aria-live="polite"></section>
+      <nav id="vaultFilters" aria-label="Erfolge filtern">
+        <button data-state="all">Alle</button><button data-state="won">Erreicht</button><button data-state="next">Offen</button>
+      </nav>
+      <div id="vaultList"></div>
+      <details><summary>Wie werden Erfolge gezählt?</summary>
+        Bücher mit dem Status «Gelesen» oder einem Abschlussdatum zählen einmal. Wunschlisten sind ausgenommen. Eine Session zählt am lokalen Enddatum. Deine Bibliothek bestimmt den aktuellen Stand. Wenn du Einträge löschst oder korrigierst, können sich auch deine Erfolge ändern.
+        Pro 100 Erfahrungspunkte (EP) steigst du ein Level auf. Tippe auf ein freigeschaltetes Abzeichen, um seinen Titel zu tragen.
+      </details>
+    </div>
+  </dialog>
+  <dialog id="vaultDetail" aria-labelledby="awardName"></dialog>
   <dialog id="journalDialog" class="journal-dialog" aria-labelledby="journalHeading">
     <div class="modal-head journal-topbar">
       <h2 id="journalHeading">Lesejournal</h2>
@@ -804,7 +821,7 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=19.0"></script>
+  <script src="backup.js?v=20.0"></script>
   <script src="library.js?v=19.0"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
   <script src="character-network-layout.js?v=15.9.3"></script>
@@ -812,6 +829,7 @@
   <script src="reading-sessions.js?v=15.8"></script>
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
+  <script src="trophies.js?v=20.0"></script>
   <script src="chronicle.js?v=19.0"></script>
   <script src="navigation.js?v=17.1"></script>
   <dialog id="realmEditor" aria-labelledby="realmName">

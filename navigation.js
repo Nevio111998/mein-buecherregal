@@ -28,6 +28,7 @@
     const id = e.target.closest("button")?.dataset.go;
     if(id==="menu") drawer.showModal();
     else if(id==="shelves"){
+      if(window.Home?.leave())return;
       $("shelves").scrollIntoView();
       $("search").focus({preventScroll:true});
     } else if(id) $(id).click();

@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="trophies.css?v=20.0" />
   <link rel="stylesheet" href="atelier.css?v=21.0" />
   <link rel="stylesheet" href="home.css?v=22.0" />
+  <link rel="stylesheet" href="statistics.css?v=24.0" />
 </head>
 <body>
   <div class="cinema-layer" aria-hidden="true">
@@ -599,6 +600,7 @@
     </div>
     <nav id="yearNav" aria-label="Lesejournal">
       <button aria-pressed="true" data-panel="yearCalendar">Chronik</button>
+      <button aria-pressed="false" data-panel="yearStats">Statistik</button>
       <button aria-pressed="false" data-panel="yearReview">Rückblick</button>
       <button aria-pressed="false" data-panel="yearEntries">Einträge</button>
     </nav>
@@ -617,6 +619,29 @@
         <button id="yearMissing" hidden></button>
         <div id="monthBooks"></div>
         <p class="year-note">Jede gespeicherte Session zählt am Tag ihres Endes. Die Raute zeigt ein Abschlussdatum im Journal.</p>
+      </section>
+      <section id="yearStats" hidden>
+        <div id="statSummary"></div>
+        <div class="stat-card" id="statForecast"></div>
+        <div class="stat-card">
+          <div class="stat-head"><h3>Leseziele</h3><select id="goalYear" aria-label="Zieljahr"></select></div>
+          <div id="goalProgress"></div>
+          <details id="goalEditor"><summary>Ziele bearbeiten</summary>
+            <form id="goalForm">
+              <label>Bücher<input name="finished" type="number" min="1" max="999999" inputmode="numeric"></label>
+              <label>Seiten<input name="pages" type="number" min="1" max="999999" inputmode="numeric"></label>
+              <label>Stunden<input name="hours" type="number" min="1" max="999999" inputmode="numeric"></label>
+              <p>Leere Felder entfernen das jeweilige Ziel.</p>
+              <button type="submit">Ziele speichern</button>
+            </form>
+          </details>
+          <p id="goalFeedback" role="status"></p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-head"><h3>Vergleich</h3><select id="statPeriod" aria-label="Zeitraum"></select></div>
+          <div id="statCompare"></div>
+        </div>
+        <div id="statRanks"></div>
       </section>
       <section id="yearReview" hidden>
         <div class="year-story">
@@ -811,7 +836,7 @@
       <div id="worldPage" hidden></div>
     </div>
   </dialog>
-  <script src="backup.js?v=22.0"></script>
+  <script src="backup.js?v=24.0"></script>
   <script src="atelier.js?v=21.0"></script>
   <script src="library.js?v=22.0"></script>
   <script src="worldbuilding.js?v=15.8.2"></script>
@@ -821,7 +846,8 @@
   <script src="world-timeline-core.js?v=16.0"></script>
   <script src="world-timeline.js?v=16.0"></script>
   <script src="trophies.js?v=22.0"></script>
-  <script src="chronicle.js?v=19.0"></script>
+  <script src="statistics.js?v=24.0"></script>
+  <script src="chronicle.js?v=24.0"></script>
   <script src="navigation.js?v=22.0"></script>
   <dialog id="realmEditor" aria-labelledby="realmName">
     <header><h2 id="realmName">Welt gestalten</h2><button id="realmCancel" type="button">Abbrechen</button></header>

@@ -18,6 +18,7 @@ const Chronicle=(()=>{
       $(btn.dataset.panel).hidden=!on;
     }
     $("journalYearSelect").hidden=id==="yearEntries";
+    if(id==="yearStats")ReadingStats.render(year,days);
     if(id==="yearEntries")renderJournalEntries();
     if(id==="yearReview")renderJournalBooks(year);
     dialog.scrollTop=0;
@@ -124,6 +125,7 @@ const Chronicle=(()=>{
     const same=y===year;
     year=y;
     for(const row of rows)getDay(row.entry.finishedAt).finished.push(row);
+    if(!$("yearStats").hidden)ReadingStats.render(year,days);
     const dates=[...days.keys()].filter(k=>k.startsWith(year+"-")).sort();
     const active=dates.map(k=>days.get(k)).filter(d=>d.ms);
     const last=dates.at(-1);

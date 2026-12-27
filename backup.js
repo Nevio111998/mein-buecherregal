@@ -1,4 +1,17 @@
-const APP_VERSION = "22.0";
+const APP_VERSION = "24.0";
+const GOALS_KEY="my_bookshelf_year_goals_v1";
+function cleanGoals(raw){
+  const result={};
+  for(const [year,goals] of Object.entries(raw||{})){
+    if(!/^[1-9][0-9]{3}$/.test(year))continue;
+    for(const field of ["finished","pages","hours"]){
+      const n=goals?.[field];
+      if(Number.isInteger(n)&&n>0&&n<=999999)(result[year]??={})[field]=n;
+    }
+  }
+  return result;
+}
+function readingGoals(){return cleanGoals(loadJsonStorage(GOALS_KEY,{}))}
 const READER_TITLE_KEY="my_bookshelf_reader_title_v1";
 document.querySelectorAll("[data-app-version]").forEach(el => {
   el.textContent = "V" + APP_VERSION;
@@ -147,6 +160,7 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
           bookApiUrl:getBookApiUrl(),viewMode:localStorage.getItem(VIEW_MODE_KEY)||"covers",
           theme:getTheme(),density:getDensity(),ambient:ambientEnabled(),
           overviewCollapsed:overviewCollapsed(),libraryLight:localStorage.getItem(LIBRARY_LIGHT_KEY)||"warm",
+          readingGoals:readingGoals(),
           readerTitle:localStorage.getItem(READER_TITLE_KEY)||"",
           shelfDecor:shelfDecorSnapshotV151()
         }
@@ -357,6 +371,13 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
       };
     }
     function restoreImportedSettingsV13(settings,mode){
+      if(settings.readingGoals && typeof settings.readingGoals==="object"){
+        const incoming=cleanGoals(settings.readingGoals);
+        if(mode==="merge"){
+          for(const [year,local] of Object.entries(readingGoals()))incoming[year]={...incoming[year],...local};
+        }
+        localStorage.setItem(GOALS_KEY,JSON.stringify(incoming));
+      }
       if(mode!=="replace") return;
       if(typeof settings.readerTitle==="string" && /^[a-z0-9-]{0,40}$/.test(settings.readerTitle))localStorage.setItem(READER_TITLE_KEY,settings.readerTitle);
       if(Object.prototype.hasOwnProperty.call(settings,"bookApiUrl")){
@@ -403,6 +424,7 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
       catch(err){alert(err.message);return false}
       const changes=mode==="replace"?0:readIntStorage(CHANGES_SINCE_BACKUP_KEY,0)+Math.max(1,plan.added+plan.collectionAdded+plan.collectionUpdated);
       const previous={
+        goals:localStorage.getItem(GOALS_KEY),
         title:localStorage.getItem(READER_TITLE_KEY),
         books:localStorage.getItem(STORAGE_KEY),collections:localStorage.getItem(COLLECTIONS_KEY),seriesMeta:localStorage.getItem(SERIES_META_KEY),
         source:localStorage.getItem(BOOK_API_KEY),view:localStorage.getItem(VIEW_MODE_KEY),theme:localStorage.getItem(THEME_KEY),density:localStorage.getItem(DENSITY_KEY),ambient:localStorage.getItem(AMBIENT_KEY),overview:localStorage.getItem(OVERVIEW_COLLAPSED_KEY),light:localStorage.getItem(LIBRARY_LIGHT_KEY),journal:localStorage.getItem(READING_JOURNAL_KEY),decor:localStorage.getItem(SHELF_DECOR_KEY),sessions:localStorage.getItem("my_bookshelf_reading_sessions_v1"),activeSession:localStorage.getItem("my_bookshelf_active_reading_session_v1"),worldbuilding:localStorage.getItem("my_bookshelf_worldbuilding_v1"),characterNetwork:localStorage.getItem("my_bookshelf_character_network_v1"),worldTimeline:localStorage.getItem("my_bookshelf_world_timeline_v1"),last:localStorage.getItem(LAST_BACKUP_KEY),changes:localStorage.getItem(CHANGES_SINCE_BACKUP_KEY)
@@ -428,7 +450,7 @@ document.querySelectorAll("[data-app-version]").forEach(el => {
           [STORAGE_KEY,previous.books],[COLLECTIONS_KEY,previous.collections],[SERIES_META_KEY,previous.seriesMeta],
           [BOOK_API_KEY,previous.source],[VIEW_MODE_KEY,previous.view],[THEME_KEY,previous.theme],[DENSITY_KEY,previous.density],
           [AMBIENT_KEY,previous.ambient],[OVERVIEW_COLLAPSED_KEY,previous.overview],[LIBRARY_LIGHT_KEY,previous.light],
-          [READER_TITLE_KEY,previous.title],[READING_JOURNAL_KEY,previous.journal],[SHELF_DECOR_KEY,previous.decor],["my_bookshelf_reading_sessions_v1",previous.sessions],["my_bookshelf_active_reading_session_v1",previous.activeSession],["my_bookshelf_worldbuilding_v1",previous.worldbuilding],["my_bookshelf_character_network_v1",previous.characterNetwork],["my_bookshelf_world_timeline_v1",previous.worldTimeline],[LAST_BACKUP_KEY,previous.last],[CHANGES_SINCE_BACKUP_KEY,previous.changes]
+          [GOALS_KEY,previous.goals],[READER_TITLE_KEY,previous.title],[READING_JOURNAL_KEY,previous.journal],[SHELF_DECOR_KEY,previous.decor],["my_bookshelf_reading_sessions_v1",previous.sessions],["my_bookshelf_active_reading_session_v1",previous.activeSession],["my_bookshelf_worldbuilding_v1",previous.worldbuilding],["my_bookshelf_character_network_v1",previous.characterNetwork],["my_bookshelf_world_timeline_v1",previous.worldTimeline],[LAST_BACKUP_KEY,previous.last],[CHANGES_SINCE_BACKUP_KEY,previous.changes]
         ]){try{restoreRaw(key,value)}catch(rollbackErr){console.error("Rollback fehlgeschlagen:",key,rollbackErr)}}
         books=old.books;collections=old.collections;readingJournal=old.readingJournal||{};shelfDecor=loadShelfDecorV151();window.ReadingSessions.restoreMemory(old.readingSessions);window.Worldbuilding.restoreMemory(old.worldbuilding);window.CharacterNetwork.restoreMemory(old.characterNetwork);window.WorldTimeline.restoreMemory(old.worldTimeline);
         alert("Der Import konnte nicht vollständig gespeichert werden. Die bisherigen Daten wurden nach Möglichkeit wiederhergestellt. Bitte lösche keine Website-Daten und behalte deine Backup-Datei.");
